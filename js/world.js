@@ -245,7 +245,7 @@ export class World{
     const me={...q,x,z,yaw,cs:cos(yaw),sn:sin(yaw)};if(cat&&cat.base<.05)for(const o of[-.10,.02,.14])if(this.inside(me,cat.root.x+sin(cat.root.yaw)*o,cat.root.z+cos(cat.root.yaw)*o,.07))return false;
     // loose things in front are pushed along, unless they are stuck
     const go=[];for(const o of this.items){if(o.taken||o.col||o.drop||o.k==='light'||o.y>.08||!this.inside(me,o.x,o.z,.035))continue;const p={x:o.x+nx*d,z:o.z+nz*d},a={...p};this.push(p,.03,o.y+.01,o.y+.05,.01,m);if(hypot(p.x-a.x,p.z-a.z)>.001)return false;go.push([o,a]);}
-    for(const b of this.balls){if(!this.inside(me,b.x,b.z,b.r*.9))continue;const s=max(.10,d*70);b.vx=nx*s;b.vz=nz*s;const p={x:b.x+nx*d,z:b.z+nz*d};this.push(p,b.r*.96,0,b.r*1.9,.02,m);b.x=p.x;b.z=p.z;if(this.inside(me,b.x,b.z,b.r*.55))return false;}
+    for(const b of this.balls){if(!this.inside(me,b.x,b.z,b.r*.9))continue;const s=max(.10,d*70);b.by=cat?'girl':'cat';b.vx=nx*s;b.vz=nz*s;const p={x:b.x+nx*d,z:b.z+nz*d};this.push(p,b.r*.96,0,b.r*1.9,.02,m);b.x=p.x;b.z=p.z;if(this.inside(me,b.x,b.z,b.r*.55))return false;}
     for(const[o,a]of go){const y=this.floorAt(a.x,a.z);if(o.mesh){o.mesh.position.x=a.x;o.mesh.position.z=a.z;o.mesh.position.y+=y-o.y;}o.x=a.x;o.z=a.z;o.y=y;}
     m.x=q.x=x;m.z=q.z=z;m.yaw=q.yaw=yaw;q.cs=me.cs;q.sn=me.sn;let y=this.floorAt(x,z);for(const[a,b]of this.rim({t:'b',hx:q.hx,hz:q.hz},x,z,yaw))y=max(y,this.floorAt(a,b));m.y=y;q.y1=y+m.h;if(q!==m.own[0].q)for(const w of m.own){const c=w.q;c.x=x+w.x*me.cs+w.z*me.sn;c.z=z-w.x*me.sn+w.z*me.cs;c.yaw=yaw;c.cs=me.cs;c.sn=me.sn;c.y0=w.y0>.001?y+w.y0:0;c.y1=y+w.y1;}this.moved=.2;return true;}
   // once they rest, or now and then on the way, the cat learns the new paths; boxes never wall a part of the room off for good
@@ -266,7 +266,7 @@ export class World{
   roam(R){const G=this.nav;for(let t=0;t<200;t++){const i=floor(R()*G.nx),j=floor(R()*G.nz),k=j*G.nx+i;if(this.main.d[k]<0||G.low[k])continue;const x=G.x0+i*G.s,z=G.z0+j*G.s;if(this.free(x,z,.17))return[x,z];}return[this.catStart.x,this.catStart.z];}
   /* ---- rolling balls ---- */
   rollBalls(dt,ev){for(const o of this.balls){const sp=hypot(o.vx,o.vz);if(sp<.004){o.vx=o.vz=0;o.roll=0;continue;}const n=Math.ceil(sp*dt/.02);for(let i=0;i<n;i++){const h=dt/n,px=o.x,pz=o.z;o.x+=o.vx*h;o.z+=o.vz*h;const hit=this.push(o,o.r*.96,.0,o.r*1.9,.02);if(hit){const vn=o.vx*hit.nx+o.vz*hit.nz;if(vn<0){o.vx-=1.55*vn*hit.nx;o.vz-=1.55*vn*hit.nz;if(-vn>.1)ev?.(o,-vn);}}
-        for(const e of this.balls)if(e!==o){const dx=o.x-e.x,dz=o.z-e.z,d=hypot(dx,dz)||1e-5,m=o.r+e.r;if(d<m){const a=dx/d,g=dz/d;o.x+=a*(m-d);o.z+=g*(m-d);const vn=(o.vx-e.vx)*a+(o.vz-e.vz)*g;if(vn<0){const j=-.85*vn;o.vx+=a*j;o.vz+=g*j;e.vx-=a*j;e.vz-=g*j;}}}
+        for(const e of this.balls)if(e!==o){const dx=o.x-e.x,dz=o.z-e.z,d=hypot(dx,dz)||1e-5,m=o.r+e.r;if(d<m){const a=dx/d,g=dz/d;o.x+=a*(m-d);o.z+=g*(m-d);const vn=(o.vx-e.vx)*a+(o.vz-e.vz)*g;if(vn<0){e.by=o.by;const j=-.85*vn;o.vx+=a*j;o.vz+=g*j;e.vx-=a*j;e.vz-=g*j;}}}
         const dx=o.x-px,dz=o.z-pz,l=hypot(dx,dz);if(l>1e-7){const a=l/o.r*.5,s=sin(a)/l,w=cos(a),x=dz*s,z=-dx*s,[bx,by,bz,bw]=o.q;o.q=[w*bx+x*bw-z*by,w*by+z*bx-x*bz,w*bz+z*bw+x*by,w*bw-x*bx-z*bz];const m=hypot(...o.q);o.q=o.q.map(v=>v/m);}}
       const f=Math.exp(-dt*(.42+(this.floorAt(o.x,o.z)>.01?.35:0))),drag=max(0,1-.05*dt/max(sp,.01));o.vx*=f*drag;o.vz*=f*drag;o.y=o.r+this.floorAt(o.x,o.z);}}
 }

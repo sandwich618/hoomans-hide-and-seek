@@ -181,7 +181,7 @@ export const finalFS=`precision highp float; uniform sampler2D tDiffuse; uniform
 vec3 aces(vec3 v){ const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); v=a*v; v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081); return clamp(b*v,0.,1.);}
 void main(){ vec2 as=vec2(uRes.x/uRes.y,1.),d=vUv-.5,uv=vUv; if(uWarp>.001){ vec2 q=d*as; float r=length(q),an=uWarp*(1.6*exp(-r*1.8)*sin(uTime*1.3)+.9*sin(r*9.-uTime*3.)); float cs=cos(an),sn=sin(an); q=mat2(cs,sn,-sn,cs)*q; q+=uWarp*.05*vec2(sin(q.y*13.+uTime*2.6),cos(q.x*11.+uTime*2.1)); uv=clamp(q/as*(1.-.12*uWarp)+.5,.002,.998); }
   vec3 c; if(uBlur>.001){ c=vec3(0.); float w=0.; for(int i=0;i<22;i++){ float f=float(i),r=sqrt((f+.5)/22.),t=f*2.39996+fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*437.5)*.7; vec2 g=r*vec2(cos(t),sin(t))*uBlur/as; c+=texture(tDiffuse,clamp(uv+g,.002,.998)).rgb; w+=1.; } c/=w; } else c=texture(tDiffuse,uv).rgb;
-  c*=uExp; float v=dot(d*vec2(min(1.,uRes.x/uRes.y),1.),d); c*=1.-.62*smoothstep(.05,.62,v);
+  if(any(isnan(c))||any(isinf(c)))c=vec3(0.); c*=uExp; float v=dot(d*vec2(min(1.,uRes.x/uRes.y),1.),d); c*=1.-.62*smoothstep(.05,.62,v);
   float l=dot(c,vec3(.25,.6,.15)); c=mix(vec3(l),c,1.10); c+=vec3(-.0012,.0006,.0034)*(1.-smoothstep(0.,.25,l));
   if(uDream>0.){ float e=smoothstep(.10,.55,length(d*vec2(1.,1.05))+.018*sin(atan(d.y,d.x)*5.+uTime*.5)); c=mix(c,vec3(l)*vec3(.50,.62,1.05)+vec3(.006,.010,.030),e*.55*uDream); }
   c=aces(max(c,0.)); c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c+=(fract(sin(dot(gl_FragCoord.xy+uTime,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;

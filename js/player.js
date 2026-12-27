@@ -32,9 +32,9 @@ export class Player extends Girl{
       if(this.shove){r.x+=this.shove[0]*dt;r.z+=this.shove[1]*dt;this.shove=null;}
       const body=this.crawling?.040:R,up=this.air?.045:STEP; const p={x:r.x,z:r.z},hit=w.push(p,body,this.y+.004,this.y+this.h,up); r.x=p.x;r.z=p.z;
       // small boxes slide along when she leans on them; one that is stuck, or a jump, lets her climb it instead
-      let lean=0;const mv=hit?.q?.mov;if(mv&&!this.air&&mag>.25&&!this.act){const a=-(sin(ty)*hit.nx+cos(ty)*hit.nz);if(a>.6){const tx=hit.nz,tz=-hit.nx,s=((r.x-ox)*tx+(r.z-oz)*tz)*.7;r.x-=tx*s;r.z-=tz*s;if(w.shove(mv,-hit.nx,-hit.nz,min(this.sp,this.crawling?.055:PUSHV)*.97*a*dt,r.x-hit.nx*body,r.z-hit.nz*body,this.catRef)){lean=1;w.nudge={o:mv,t:.25};this.psT=.16;if((this.scT=(this.scT||0)-dt)<=0){this.scT=.30;this.ev.push('scrape');}}}}
+      let lean=0;const mv=hit?.q?.mov;if(mv&&!this.air&&mag>.25&&!this.act){const a=-(sin(ty)*hit.nx+cos(ty)*hit.nz);if(a>.6){const tx=hit.nz,tz=-hit.nx,s=((r.x-ox)*tx+(r.z-oz)*tz)*.7;r.x-=tx*s;r.z-=tz*s;if(w.shove(mv,-hit.nx,-hit.nz,min(this.sp,this.crawling?.055:PUSHV)*.97*a*dt,r.x-hit.nx*body,r.z-hit.nz*body,this.catRef)){lean=1;mv.go=.12;this.psT=.16;if((this.scT=(this.scT||0)-dt)<=0){this.scT=.30;this.ev.push('scrape');}}}}
       // balls give way when walked into
-      for(const b of w.balls){if(this.y>b.r*1.7)continue;const dx=b.x-r.x,dz=b.z-r.z,d=hypot(dx,dz)||1e-5,m=b.r*.92+R;if(d<m){if(this.sp>.02)w.nudge={o:b,t:.5};const k=(m-d);r.x-=dx/d*k*.75;r.z-=dz/d*k*.75;b.vx+=dx/d*(.05+this.sp*.35)*min(1,dt*9)/b.m;b.vz+=dz/d*(.05+this.sp*.35)*min(1,dt*9)/b.m;}}
+      for(const b of w.balls){if(this.y>b.r*1.7)continue;const dx=b.x-r.x,dz=b.z-r.z,d=hypot(dx,dz)||1e-5,m=b.r*.92+R;if(d<m){if(this.sp>.02)b.by='girl';const k=(m-d);r.x-=dx/d*k*.75;r.z-=dz/d*k*.75;b.vx+=dx/d*(.05+this.sp*.35)*min(1,dt*9)/b.m;b.vz+=dz/d*(.05+this.sp*.35)*min(1,dt*9)/b.m;}}
       // she stops at a high edge; keep pushing for a moment to go over it
       if(!this.air&&this.y>.17){const far=(x,z)=>this.y-w.ground(x,z,this.y,.012,up)>.17;if(far(r.x,r.z)){this.edge=(this.edge||0)+dt;if(this.edge<.55&&!far(ox,oz)){if(!far(r.x,oz))r.z=oz;else if(!far(ox,r.z))r.x=ox;else{r.x=ox;r.z=oz;}}}else this.edge=max(0,(this.edge||0)-dt*3);}
       // step up, climb or fall
