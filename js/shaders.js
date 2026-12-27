@@ -1,5 +1,7 @@
 // 所有材質的 GLSL。房間 = 預先烘焙的真實光照 + 貓的即時陰影；貓 = 即時雙燈光照的毛髮著色。
 import { NR, NPART } from './catmodel.js';
+// phones look a shadow up fewer times per pixel
+const PH=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,[Sa,Sb,Sc,Sd]=PH?[6,9,5,7]:[8,12,7,9];
 export const LIGHTS = /*glsl*/`
 uniform vec3 uLP[3];        // lamp positions (floor lamp, table lamp, wall lamp)
 uniform vec4 uFan;          // ceiling fan: centre and angle
@@ -17,14 +19,14 @@ bool shUv(int k,vec3 wp,out vec2 uv){vec4 q=uShM[k]*vec4(wp,1.);uv=q.xy/q.w*.5+.
 // percentage-closer soft shadow: penumbra widens with distance from the caster, like a real lampshade
 float oneShadow(int k,vec3 wp,float bias,float size,float maxR){ vec2 uv; if(!shUv(k,wp,uv))return 1.; float R=uShR[k/3];
   float D0=uShD[k],d=distance(wp,uLP[k%3])-bias-D0,a=ign(gl_FragCoord.xy)*6.283,bs=0.,bn=0.;size*=R;maxR*=R;float sr=maxR*.8;
-  for(int i=0;i<8;i++){float z=shTap(k,uv+vogel(i,8.,a)*sr); if(z<d){bs+=z;bn+=1.;}}
+  for(int i=0;i<${Sa};i++){float z=shTap(k,uv+vogel(i,${Sa}.,a)*sr); if(z<d){bs+=z;bn+=1.;}}
   if(bn<.5)return 1.; bs/=bn; float r=clamp(size*(d-bs)/(bs+D0),.0025*R,maxR),s=0.;
-  for(int i=0;i<12;i++) s+=step(d,shTap(k,uv+vogel(i,12.,a)*r)); return s/12.; }
+  for(int i=0;i<${Sb};i++) s+=step(d,shTap(k,uv+vogel(i,${Sb}.,a)*r)); return s/${Sb}.; }
 float catShadow(int k,vec3 wp,float bias,float size,float maxR){ if(uShOn<.5) return 1.; return fanSh(k,wp)*min(oneShadow(k,wp,bias,size,maxR),oneShadow(k+3,wp,min(bias,.004),size,maxR)); }
 float cuTap(int k,vec3 d){return k==0?texture(uCu0,d).r:k==1?texture(uCu1,d).r:texture(uCu2,d).r;}
 float cubeShadow(int k,vec3 wp,float bias,float r,int n){ if(uShOn<.5) return 1.; vec3 d=wp-uLP[k]; float L=length(d); d/=L; vec3 t=normalize(cross(d,vec3(.31,.2,.93))),b=cross(d,t); float a=ign(gl_FragCoord.xy)*6.283,s=0.; for(int i=0;i<n;i++){vec2 v=vogel(i,float(n),a)*r; s+=step(L-bias,cuTap(k,d+t*v.x+b*v.y));} return s/float(n); }
 float cubeSoft(int k,vec3 wp,float bias){ if(uShOn<.5) return 1.; vec3 d=wp-uLP[k]; float L=length(d); d/=L; vec3 t=normalize(cross(d,vec3(.31,.2,.93))),b=cross(d,t); float a=ign(gl_FragCoord.xy)*6.283,s=0.,bs=0.,bn=0.;
-  int n=k==2?5:7,m=k==2?6:9; for(int i=0;i<n;i++){vec2 v=vogel(i,float(n),a)*.035;float z=cuTap(k,d+t*v.x+b*v.y);if(z<L-bias){bs+=z;bn+=1.;}} if(bn<.5)return 1.; if(bn>float(n)-.5)return 0.; bs/=bn; float r=clamp(.10*(L-bs)/bs/L,.0025,.045);
+  int n=k==2?5:${Sc},m=k==2?6:${Sd}; for(int i=0;i<n;i++){vec2 v=vogel(i,float(n),a)*.035;float z=cuTap(k,d+t*v.x+b*v.y);if(z<L-bias){bs+=z;bn+=1.;}} if(bn<.5)return 1.; if(bn>float(n)-.5)return 0.; bs/=bn; float r=clamp(.10*(L-bs)/bs/L,.0025,.045);
   for(int i=0;i<m;i++){vec2 v=vogel(i,float(m),a)*r;s+=step(L-bias,cuTap(k,d+t*v.x+b*v.y));} return s/float(m); }
 vec3 tvLight(vec3 P,vec3 N){ if(uTv.w<.002)return vec3(0.); vec3 L=uTv.xyz-P; float d2=dot(L,L)+.9; L/=sqrt(d2); return uTvC*uTv.w*clamp(dot(N,L)*.75+.25,0.,1.)*clamp(dot(-L,uTvN)*1.2,0.,1.)/d2; }
 // cheaper lookup for the fur itself, which covers many overlapping fragments

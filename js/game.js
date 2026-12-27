@@ -210,7 +210,7 @@ async function boot(){
   setLoad('enter',.97);await new Promise(r=>setTimeout(r,20));await home();for(let i=0;i<3;i++)sim(.016);E.warm(draw);faces();draw();if(window.__TEST)window.CAT=api;setLoad('',1);document.body.classList.add('ready');setTimeout(()=>$('#load')?.remove(),900);E.preload(peekStyle());if(window.__TEST)return;
   /* picture quality follows the measured frame rate: aims for 50+ frames a second, and goes back up once there is room again */
   let last=performance.now(),q0=NaN;try{q0=parseInt(localStorage.getItem('catdream-q2'));localStorage.removeItem('catdream-q');}catch{}
-  const Q=pilot({phone:coarse,saved:q0,set:n=>{E.tune(n);try{localStorage.setItem('catdream-q2',String(n));}catch{}}});
+  const Q=pilot({phone:coarse,top:/iP(hone|od)/.test(navigator.userAgent)?1:0,saved:q0,set:n=>{E.tune(n);try{localStorage.setItem('catdream-q2',String(n));}catch{}}});
   E.onSize=()=>{if(busy||document.hidden)return;E.flush();sim(1e-4);draw();};
   const loop=now=>{requestAnimationFrame(loop);const ms=now-last,dt=cl(ms/1000,0,.1);last=now;if(document.hidden||paused||busy){Q.hold();return;}if(!(phase==='help'&&T>.3))E.flush();let q=dt;while(q>1e-4){const h=min(q,1/30);sim(h);q-=h;}if(phase==='help'&&T>.3)return;draw();if(phase==='play'||phase==='intro')Q.frame(ms,phase==='intro');};requestAnimationFrame(loop);
 }

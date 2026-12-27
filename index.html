@@ -146,11 +146,11 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 </style>
 <script>
 /* phones keep old pages for a long time: on the public site, ask which build is the newest and move to it, but never in the middle of a game */
-{const BUILD='bbcc5c6a';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
+{const BUILD='77375382';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
   try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==BUILD&&sessionStorage.getItem('hooman-build')!==v&&!/^(intro|play|end)/.test(document.body?.dataset.phase||'')){sessionStorage.setItem('hooman-build',v);location.replace(location.pathname+'?v='+v);}}catch{}busy=false;};
   ask();addEventListener('visibilitychange',ask);addEventListener('pageshow',e=>{if(e.persisted)ask();});}
 </script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=bbcc5c6a","./js/brain.js":"./js/brain.js?v=bbcc5c6a","./js/bubbles.js":"./js/bubbles.js?v=bbcc5c6a","./js/catanim.js":"./js/catanim.js?v=bbcc5c6a","./js/catmodel.js":"./js/catmodel.js?v=bbcc5c6a","./js/engine.js":"./js/engine.js?v=bbcc5c6a","./js/game.js":"./js/game.js?v=bbcc5c6a","./js/girl.js":"./js/girl.js?v=bbcc5c6a","./js/player.js":"./js/player.js?v=bbcc5c6a","./js/props.js":"./js/props.js?v=bbcc5c6a","./js/quality.js":"./js/quality.js?v=bbcc5c6a","./js/shaders.js":"./js/shaders.js?v=bbcc5c6a","./js/story.js":"./js/story.js?v=bbcc5c6a","./js/style.js":"./js/style.js?v=bbcc5c6a","./js/text.js":"./js/text.js?v=bbcc5c6a","./js/world.js":"./js/world.js?v=bbcc5c6a"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=77375382","./js/brain.js":"./js/brain.js?v=77375382","./js/bubbles.js":"./js/bubbles.js?v=77375382","./js/catanim.js":"./js/catanim.js?v=77375382","./js/catmodel.js":"./js/catmodel.js?v=77375382","./js/engine.js":"./js/engine.js?v=77375382","./js/game.js":"./js/game.js?v=77375382","./js/girl.js":"./js/girl.js?v=77375382","./js/player.js":"./js/player.js?v=77375382","./js/props.js":"./js/props.js?v=77375382","./js/quality.js":"./js/quality.js?v=77375382","./js/shaders.js":"./js/shaders.js?v=77375382","./js/story.js":"./js/story.js?v=77375382","./js/style.js":"./js/style.js?v=77375382","./js/text.js":"./js/text.js?v=77375382","./js/world.js":"./js/world.js?v=77375382"}}</script>
 <script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('t')</script>
 </head>
 <body data-phase="load">
@@ -229,6 +229,6 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 <nav id="bar3"><button class="o en" id="bLang" data-l="lang">EN</button><button class="o mute" aria-pressed="true" data-l="sound"><svg class="i on"><use href="#i-son"/></svg><svg class="i off"><use href="#i-soff"/></svg></button><button class="o" id="bFull" data-l="fscr" hidden><svg class="i on"><use href="#i-full"/></svg><svg class="i off"><use href="#i-unfull"/></svg></button><button class="o" id="bPause" data-l="paused"><svg class="i"><use href="#i-pause"/></svg></button></nav>
 <div id="wait" role="status"><b id="waitt" style="font-weight:400"></b><span><i></i></span></div>
 <div id="load"><img src="img/title.webp" width="1000" height="795" alt=""><div id="track"><div id="bar"></div></div><p id="loadt" role="status"></p></div>
-<script type="module" src="js/game.js?v=bbcc5c6a"></script>
+<script type="module" src="js/game.js?v=77375382"></script>
 </body>
 </html>

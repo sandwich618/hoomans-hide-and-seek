@@ -70,10 +70,14 @@ function sock(){
   return net(F,.0225,[-.34,-.36,-.36],[31,45,52]);
 }
 const EDG=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-export function buildGirl(dens=1){
+// fewer points for a rigid piece: neighbours that face the same way become one
+const thin=(K,cell)=>{const M=new Map(),to=[],P3=[],NN=[],A=[],cnt=[];K.P3.forEach((p,j)=>{const m=K.NN[j],k=[p[0],p[1],p[2]].map(v=>Math.round(v/cell)).join()+'|'+m.slice(0,3).map(v=>Math.round(v*1.2)).join();let i=M.get(k);if(i===undefined){i=P3.length;M.set(k,i);P3.push(p.map(()=>0));NN.push([0,0,0]);A.push(K.A?K.A[j].map(()=>0):null);cnt.push(0);}to.push(i);cnt[i]++;p.forEach((v,q)=>P3[i][q]+=v);for(let q=0;q<3;q++)NN[i][q]+=m[q];K.A?.[j].forEach((v,q)=>A[i][q]+=v);});
+  P3.forEach((p,i)=>{p.forEach((v,q)=>p[q]=v/cnt[i]);const l=Math.hypot(...NN[i])||1;NN[i]=NN[i].map(v=>v/l);A[i]&&(A[i]=A[i].map(v=>v/cnt[i]));});const Ix=[];for(let j=0;j<K.Ix.length;j+=3){const a=to[K.Ix[j]],b=to[K.Ix[j+1]],c=to[K.Ix[j+2]];if(a!==b&&b!==c&&a!==c)Ix.push(a,b,c);}return{P3,NN,A:K.A&&A,Ix};};
+// lite: for phones while playing, when she is only a few centimetres tall on the screen
+export function buildGirl(dens=1,lite=false){
   const A=[],B=[],C=[],TT=[],I=[]; let n=0;
   const vert=(a,b,c,t=ZERO)=>{A.push(a[0],a[1],a[2],a[3]);B.push(b[0],b[1],b[2],b[3]);C.push(c[0],c[1],c[2],c[3]);TT.push(t[0],t[1],t[2]);return n++;};
-  const grid=(nu,nv,f,skip)=>{const s=n;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)vert(...f(i/nu,j/nv));for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){if(skip&&skip((i+.5)/nu,(j+.5)/nv))continue;const a=s+j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;I.push(a,b,c,b,d,c);}};
+  const grid=(nu,nv,f,skip)=>{if(lite){nu=nu>13?Math.max(9,Math.round(nu*.5)):nu>9?6:nu;nv=nv>13?Math.max(8,Math.round(nv*.42)):nv>9?6:nv;}const s=n;for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)vert(...f(i/nu,j/nv));for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){if(skip&&skip((i+.5)/nu,(j+.5)/nv))continue;const a=s+j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;I.push(a,b,c,b,d,c);}};
   // tube in ring space: root=(cos*k, sin*k, v); front of the body is +sin
   const tube=(part,mat,nu,nv,wid,len,o={})=>grid(nu,nv,(u,v)=>{const vv=mix(o.v0??0,o.v1??1,v),t=u*TAU,k=o.k?o.k(vv,t):1;return[[cos(t)*k,sin(t)*k,vv,part],[0,0,0,0],[t*wid,vv*len,mat,o.e?o.e(vv,t):0]];});
   tube(P.torso,M.torso,40,48,.42,3.0); tube(P.neck,M.skin,18,10,.15,1);
@@ -101,20 +105,20 @@ export function buildGirl(dens=1){
     ell(h,M.skin,[0,-.005,.0],[.100,.092,.115],12,8);
     [[-.105,.95,.33],[-.035,1.0,.37],[.035,.98,.35],[.10,.9,.28]].forEach(([x,,L],j)=>finger(h,[-x*q*1.05*-1,-.015,.31-.03*abs(j-1.3)],[(x*1.5)*q,-.03,1],L,.040-.003*(j===3),.55)); finger(h,[q*.09,-.02,.09],[q*.75,-.12,.72],.27,.043,.35); }
   // foot: ankle at origin, sole at -.30
-  { const K=footSkin(); for(const i of[0,1]){const q=i?1:-1,b=n;K.P3.forEach((p,j)=>vert([p[0]*q*(1-.14*ss(.16,.40,p[2])),p[1]-.16*(p[1]+.30)*ss(.16,.40,p[2]),p[2]-.07*ss(.30,.70,p[2]),P.footL+i],[K.NN[j][0]*q,K.NN[j][1],K.NN[j][2],3],[10+p[3],p[1]+.6,M.skin,ss(-.17,.24,p[1]-p[2]*.35)]));for(let j=0;j<K.Ix.length;j+=3)q>0?I.push(b+K.Ix[j],b+K.Ix[j+1],b+K.Ix[j+2]):I.push(b+K.Ix[j],b+K.Ix[j+2],b+K.Ix[j+1]);} }
-  { const K=slipper(); for(const i of[0,1]){const q=i?1:-1,b=n;K.P3.forEach((p,j)=>vert([p[0]*q,p[1],p[2],P.slipL+i],[K.NN[j][0]*q,K.NN[j][1],K.NN[j][2],1],[K.A[j][0],K.A[j][1],M.slip,p[3]]));for(let j=0;j<K.Ix.length;j+=3)q>0?I.push(b+K.Ix[j],b+K.Ix[j+1],b+K.Ix[j+2]):I.push(b+K.Ix[j],b+K.Ix[j+2],b+K.Ix[j+1]);} }
-  { const K=sock(); for(const i of[0,1]){const q=i?1:-1,b=n;K.P3.forEach((p,j)=>vert([p[0]*q,p[1],p[2],P.footL+i],[K.NN[j][0]*q,K.NN[j][1],K.NN[j][2],3],[p[3],p[1],M.sock,ss(-.17,.24,p[1]-p[2]*.35)]));for(let j=0;j<K.Ix.length;j+=3)q>0?I.push(b+K.Ix[j],b+K.Ix[j+1],b+K.Ix[j+2]):I.push(b+K.Ix[j],b+K.Ix[j+2],b+K.Ix[j+1]);} }
+  { const K=lite?thin(footSkin(),.045):footSkin(); for(const i of[0,1]){const q=i?1:-1,b=n;K.P3.forEach((p,j)=>vert([p[0]*q*(1-.14*ss(.16,.40,p[2])),p[1]-.16*(p[1]+.30)*ss(.16,.40,p[2]),p[2]-.07*ss(.30,.70,p[2]),P.footL+i],[K.NN[j][0]*q,K.NN[j][1],K.NN[j][2],3],[10+p[3],p[1]+.6,M.skin,ss(-.17,.24,p[1]-p[2]*.35)]));for(let j=0;j<K.Ix.length;j+=3)q>0?I.push(b+K.Ix[j],b+K.Ix[j+1],b+K.Ix[j+2]):I.push(b+K.Ix[j],b+K.Ix[j+2],b+K.Ix[j+1]);} }
+  { const K=lite?thin(slipper(),.045):slipper(); for(const i of[0,1]){const q=i?1:-1,b=n;K.P3.forEach((p,j)=>vert([p[0]*q,p[1],p[2],P.slipL+i],[K.NN[j][0]*q,K.NN[j][1],K.NN[j][2],1],[K.A[j][0],K.A[j][1],M.slip,p[3]]));for(let j=0;j<K.Ix.length;j+=3)q>0?I.push(b+K.Ix[j],b+K.Ix[j+1],b+K.Ix[j+2]):I.push(b+K.Ix[j],b+K.Ix[j+2],b+K.Ix[j+1]);} }
+  { const K=lite?thin(sock(),.045):sock(); for(const i of[0,1]){const q=i?1:-1,b=n;K.P3.forEach((p,j)=>vert([p[0]*q,p[1],p[2],P.footL+i],[K.NN[j][0]*q,K.NN[j][1],K.NN[j][2],3],[p[3],p[1],M.sock,ss(-.17,.24,p[1]-p[2]*.35)]));for(let j=0;j<K.Ix.length;j+=3)q>0?I.push(b+K.Ix[j],b+K.Ix[j+1],b+K.Ix[j+2]):I.push(b+K.Ix[j],b+K.Ix[j+2],b+K.Ix[j+1]);} }
   ell(P.torso,M.button,[0,0,0],[0,0,0],3,3); // placeholder keeps the part table simple
   /* hair: chunky tapered locks, plus fly-away hairs, over a dark cap */
   grid(48,26,(u,v)=>{const az=(u*2-1)*PI,p=hairPt(az,v*.82,1.0),q=hairPt(az,min(1,v*.82+.02),1.0),r=hairPt(az+.02,v*.82,1.0),nr=q.sub(p).cross(r.sub(p)).normalize();if(nr.dot(p)<0)nr.negate();return[[p.x,p.y,p.z,P.head],[...nr.toArray(),2],[u*8,v*.82,M.cap,.5]];},(u,v)=>abs(u*2-1)*PI<.30+.62*ss(.18,.55,v)&&v>.16);
-  const lock=(az0,az1,v0,v1,dep,wid,th,curl,wav,id)=>{ const N=13,K=6,pts=[]; for(let i=0;i<=N;i++){const t=i/N,v=mix(v0,v1,t),az=mix(az0,az1,ss(0,.62,t))+wav*sin(t*7+id*9)*t*.075,p=hairPt(az,v,dep),o=V(sin(az),0,cos(az)),f=ss(.70,1,t);p.addScaledVector(o,curl*f*f*.34+.055*sin(t*8+id*20)*t);p.y+=max(0,curl)*f*f*.12;pts.push(p);}
+  const lock=(az0,az1,v0,v1,dep,wid,th,curl,wav,id)=>{ const N=lite?7:13,K=lite?4:6,pts=[]; for(let i=0;i<=N;i++){const t=i/N,v=mix(v0,v1,t),az=mix(az0,az1,ss(0,.62,t))+wav*sin(t*7+id*9)*t*.075,p=hairPt(az,v,dep),o=V(sin(az),0,cos(az)),f=ss(.70,1,t);p.addScaledVector(o,curl*f*f*.34+.055*sin(t*8+id*20)*t);p.y+=max(0,curl)*f*f*.12;pts.push(p);}
     const s=n; for(let i=0;i<=N;i++){const t=i/N,T=pts[min(N,i+1)].clone().sub(pts[max(0,i-1)]).normalize(),out=V(pts[i].x,(pts[i].y-.1)*.8,pts[i].z).normalize(),S=T.clone().cross(out).normalize(),O=S.clone().cross(T).normalize(),w=wid*(.55+.45*ss(0,.3,t))*pow(1-pow(t,4.5),.75)+.002,h=th*pow(1-pow(t,3),.8)+.001; for(let k=0;k<=K;k++){const a=k/K*TAU,p=pts[i].clone().addScaledVector(S,cos(a)*w).addScaledVector(O,sin(a)*h),nr=S.clone().multiplyScalar(cos(a)*.55).addScaledVector(O,sin(a)).normalize();vert([p.x,p.y,p.z,P.head],[nr.x,nr.y,nr.z,2],[cos(a)*.5+.5,t,M.hair,id]);}}
     for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=s+i*(K+1)+k,b=a+1,c=a+K+1,d=c+1;I.push(a,c,b,b,c,d);} };
   const face=.80; for(let L=0;L<4;L++){const m=[46,50,54,46][L];for(let i=0;i<m;i++){const side=i%2?1:-1,q=(floor(i/2)+rnd()*.9)/(m/2),az=side*mix(face-.02+.05*L,PI+.06,q),r0=side*mix(.18,PI,pow(q,.9)); lock(r0,az,.02+.05*rnd()+(L>2?.12:0),.58+.18*rnd(),[.95,.72,.50,.36][L]+rnd()*.12,.105+.06*rnd()-(L>2?.02:0),.042+.012*rnd(),0,1.3*(rnd()-.3)*2,rnd());}}
   const base=I.length; // everything up to here casts shadows; the fine strands only receive them
   // fine strands, combed into wavy clumps that share a guide and close up toward the tip
   const gs=()=>(rnd()+rnd()+rnd()-1.5)*.9;
-  const strand=(f,wid,occ,id)=>{const N=15,K=3,Q=[];for(let i=0;i<=N;i++)Q.push(f(i/N));const s=n;
+  const strand=(f,wid,occ,id)=>{const N=lite?8:15,K=3,Q=[];for(let i=0;i<=N;i++)Q.push(f(i/N));const s=n;
     for(let i=0;i<=N;i++){const t=i/N,T=Q[min(N,i+1)].clone().sub(Q[max(0,i-1)]).normalize(),out=V(Q[i].x,(Q[i].y-.1)*.8,Q[i].z).normalize(),S=T.clone().cross(out).normalize(),O=S.clone().cross(T).normalize(),w=wid*(.6+.4*ss(0,.25,t))*pow(1-pow(t,3.2),.8)+.0012,k=occ*mix(.80,1,ss(0,.3,t));
       for(let a=0;a<K;a++){const g=PI*(.5-a),c=a-1,p=Q[i].clone().addScaledVector(S,c*w).addScaledVector(O,a===1?w*.75:-w*.25),nr=O.clone().addScaledVector(S,c*.75).normalize();vert([p.x,p.y,p.z,P.head],[nr.x,nr.y,nr.z,2],[a*.5,t,M.hair,id],[T.x*k,T.y*k,T.z*k]);}}
     for(let i=0;i<N;i++)for(let k=0;k<K-1;k++){const a=s+i*K+k,b=a+1,c=a+K,d=c+1;I.push(a,c,b,b,c,d);} };
