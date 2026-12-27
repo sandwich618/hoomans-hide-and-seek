@@ -1,0 +1,22 @@
+// 中文與英文文字。html 裡用 data-i（文字）與 data-l（按鈕的無障礙名稱）對應。
+const T={
+ zh:{html:'zh-Hant',other:'EN',lang:'Switch to English',stage:'3D 遊戲畫面',help:'怎麼玩',sound:'聲音',noise:'你發出的聲音',
+  goal:'在貓咪的夢境中，找到鬧鐘，叫醒貓咪',move:'移動',look:'轉動視角',jump:'跳躍、攀爬',low:'蹲低',slow:'慢走',use:'互動',laser:'紅外線筆',
+  exc:'外圈是貓咪的興奮值。越滿，牠越敏銳、追得越快；躲好就會慢慢下降。',
+  paused:'暫停',resume:'繼續',reroom:'換個房間',home:'首頁',again:'再玩一次',find:'在貓咪的夢境中，找到鬧鐘，叫醒貓咪',mistake:'貓咪以為自己看錯了',
+  win:'成功逃出夢境',tip:'建議另開瀏覽器遊玩，享最佳遊戲體驗',winS:(m,s)=>`花了 ${m?m+' 分 ':''}${s} 秒`,lose:'被抓到了',loseS:'別想逃，你是貓咪的了',
+  fetch:'準備房間…',laserM:'移動游標，指揮紅外線光點',laserT:'輕點地板，光點就會移過去',net:'房間沒有載入成功，請檢查網路後再按一次 PLAY',load:'佈置客廳…',fur:'梳理每一根毛…',enter:'進入客廳…',fail:'這個瀏覽器無法啟動 3D 畫面，請改用新版 Chrome、Safari 或 Edge。',
+  act:{remote:'打開電視',projector:'打開投影機',phone:'撥電話',laser:'拿起紅外線筆',ball:'推',clock:'按下鬧鐘',robot:'轉緊發條',light:'開關壁燈'},
+  mood:{sit:'發呆中',sleep:'睡覺中',bug:'玩耍中',belly:'打滾中',walk:'散步中',ball:'玩球中',notice:'發現你了',watch:'盯著你看',chase:'追過來了',search:'在找你',lure:'分心中',heed:'聽到聲音了'}},
+ en:{html:'en',other:'中',lang:'切換成中文',stage:'3D game view',help:'How to play',sound:'Sound',noise:'The noise you make',
+  goal:'Inside the cat’s dream, find the alarm clock and wake the cat',move:'Move',look:'Look around',jump:'Jump, climb',low:'Crouch',slow:'Sneak',use:'Interact',laser:'Laser pen',
+  exc:'The ring is the cat’s excitement. The fuller it gets, the sharper and faster the cat. Hide, and it slowly drops.',
+  paused:'Pause',resume:'Resume',reroom:'New room',home:'Home',again:'Play again',find:'Inside the cat’s dream, find the alarm clock and wake the cat',mistake:'The cat thinks it imagined you',
+  win:'You escaped the dream',tip:'Open in its own browser window for the best experience',winS:(m,s)=>`It took ${m?m+' min ':''}${s} s`,lose:'Caught',loseS:'No escape. You belong to the cat now',
+  fetch:'Getting the room ready…',laserM:'Move the pointer to steer the laser dot',laserT:'Tap the floor to send the laser dot there',net:'The room didn’t load. Check your connection and press PLAY again',load:'Setting up the living room…',fur:'Brushing every hair…',enter:'Stepping inside…',fail:'This browser can’t start the 3D view. Please use a recent Chrome, Safari or Edge.',
+  act:{remote:'Turn on the TV',projector:'Turn on the projector',phone:'Call the phone',laser:'Pick up the laser pen',ball:'Push',clock:'Hit the alarm clock',robot:'Wind up the robot',light:'Flip the light switch'},
+  mood:{sit:'Daydreaming',sleep:'Sleeping',bug:'Playing',belly:'Rolling around',walk:'Strolling',ball:'Playing with a ball',notice:'It saw you',watch:'Staring at you',chase:'Chasing you',search:'Looking for you',lure:'Distracted',heed:'It heard something'}}};
+let cur='zh'; try{cur=localStorage.getItem('hooman-lang')||(/^zh/i.test(navigator.language||'zh')?'zh':'en');}catch{} if(!T[cur])cur='zh';
+export const t=k=>T[cur][k]; export const lang=()=>cur;
+export const applyText=()=>{document.documentElement.lang=t('html');for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);for(const e of document.querySelectorAll('[data-l]')){e.setAttribute('aria-label',t(e.dataset.l));if(e.tagName==='BUTTON')e.title=t(e.dataset.l);}document.querySelector('#bLang').textContent=t('other');};
+export const flip=()=>{cur=cur==='zh'?'en':'zh';try{localStorage.setItem('hooman-lang',cur);}catch{}applyText();};
