@@ -1,5 +1,6 @@
 // 遊戲流程：首頁、開頭動畫、說明、遊玩、過關與失敗；加上操作、鏡頭、道具與畫面資訊。
 import { createEngine, coarse, small } from './engine.js';
+import { pilot } from './quality.js';
 import { World, ROOM, sceneOf, REAL  } from './world.js';
 import { Player } from './player.js';
 import { Brain } from './brain.js';
@@ -63,6 +64,12 @@ async function boot(){
     const[fx0,fz0]=world.rug,near=o=>hypot(o.x-fx0,o.z-fz0-.55)<1.25;if(world.props.some(near)){world.props=world.props.filter(o=>!near(o));await E.setWorld(world);}for(const o of[...world.balls,...world.items,...world.movs,world.clock])if(near(o))o.mesh.visible=false;story.world=world;story.start('fail');}busy=false;ended=false;result=k;setPhase('end');fx.dream.value=k==='win'?0:.35;}; let ended=false,result='';
   const endText=()=>{const w=result==='win';$('#end').dataset.r=result;text('#eT',tr(w?'win':'lose'));text('#eS',w?tr('winS')(floor(time/60),floor(time%60)):tr('loseS'));}, endCard=()=>{ended=true;endText();show('#end',true);$('#eA').focus({preventScroll:true});};
   const go=(id,f)=>$(id).addEventListener('click',()=>{snd.init();snd.play('ui');f();}); go('#hStart',()=>intro());go('#hHelp',()=>toHelp('home'));go('#hGo',()=>{if(after==='home')intro();else begin();});go('#hBack',()=>home());go('#bLang',()=>{flip();label();if(ended)endText();});go('#skip',skip);go('#pResume',()=>pause(false));go('#pAgain',()=>{snd.suspend(false);again();});go('#pHome',()=>{snd.suspend(false);home();});go('#eA',()=>again());go('#eH',()=>home());$('#bPause').addEventListener('click',()=>pause(true));
+  // full screen: computers and Android only. iPhones cannot do it, and inside a frame that forbids it the button stays away
+  {const d=document,h=d.documentElement,b=$('#bFull'),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,is=()=>d.fullscreenElement||d.webkitFullscreenElement;
+    if(!ios&&(d.fullscreenEnabled||d.webkitFullscreenEnabled)){b.hidden=false;
+      const mark=()=>{const on=!!is();h.classList.toggle('full',on);b.dataset.l=on?'unfull':'fscr';b.title=tr(b.dataset.l);b.setAttribute('aria-label',b.title);};
+      for(const e of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(e,mark);
+      b.addEventListener('click',()=>{snd.init();snd.play('ui');b.blur();try{const p=is()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):h.requestFullscreen?h.requestFullscreen({navigationUI:'hide'}):h.webkitRequestFullscreen();p?.catch?.(()=>{});}catch{}});}}
   $('.mute').addEventListener('click',e=>{snd.init();snd.mute(!snd.muted);e.currentTarget.setAttribute('aria-pressed',String(!snd.muted));if(!snd.muted)snd.play('ui');});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(phase==='play')pause(true);else snd.suspend(true);}else if(!paused)snd.suspend(false);});
   /* ---- things she can use ---- */
@@ -201,10 +208,10 @@ async function boot(){
     $$('#faces canvas').forEach((cv,i)=>{cat.faceHold=9;cat.face=L[i][0];for(let j=0;j<50;j++){cat.faceT=0;cat.update(1/40);}draw();E.snap(cv,i===2);});};
   const api={get busy(){return busy;},aim,aimSpot,E,cat,girl,world,real,story,snd,orb,inp,sim,draw,setPhase,home,begin,again,intro,toHelp,finish,useStart,press,skip,get st(){return st;},get phase(){return phase;},get target(){return target;},get time(){return time;},THREE};
   setLoad('enter',.97);await new Promise(r=>setTimeout(r,20));await home();for(let i=0;i<3;i++)sim(.016);E.warm(draw);faces();draw();if(window.__TEST)window.CAT=api;setLoad('',1);document.body.classList.add('ready');setTimeout(()=>$('#load')?.remove(),900);E.preload(peekStyle());if(window.__TEST)return;
-  /* picture quality follows the measured frame rate: aims for 50+ frames a second, and undoes steps that bring nothing (a capped screen) */
-  let last=performance.now(),lvl=0,settled=false,skipF=20,win=[],hist=[];const setQ=n=>{lvl=n;E.tune(n);skipF=12;win=[];try{localStorage.setItem('catdream-q',String(n));}catch{}};try{const q=+localStorage.getItem('catdream-q');if(q>1&&q<8)setQ(q-1);}catch{}
-  const watch=ms=>{if(settled||ms>400)return;if(skipF>0){skipF--;return;}win.push(ms);if(win.length<24)return;const m=[...win].sort((a,b)=>a-b)[14];win=[];if(m<=20.5||lvl>=7){hist=[];return;}hist.push([lvl,m]);const h=hist.at(-3);if(h&&m>h[1]*.93){settled=true;setQ(h[0]);return;}setQ(lvl+1);};
+  /* picture quality follows the measured frame rate: aims for 50+ frames a second, and goes back up once there is room again */
+  let last=performance.now(),q0=NaN;try{q0=parseInt(localStorage.getItem('catdream-q2'));localStorage.removeItem('catdream-q');}catch{}
+  const Q=pilot({phone:coarse,saved:q0,set:n=>{E.tune(n);try{localStorage.setItem('catdream-q2',String(n));}catch{}}});
   E.onSize=()=>{if(busy||document.hidden)return;E.flush();sim(1e-4);draw();};
-  const loop=now=>{requestAnimationFrame(loop);const ms=now-last,dt=cl(ms/1000,0,.1);last=now;if(document.hidden||paused||busy){skipF=max(skipF,4);return;}if(!(phase==='help'&&T>.3))E.flush();let q=dt;while(q>1e-4){const h=min(q,1/30);sim(h);q-=h;}if(phase==='help'&&T>.3)return;draw();if(phase==='play'||phase==='intro')watch(ms);};requestAnimationFrame(loop);
+  const loop=now=>{requestAnimationFrame(loop);const ms=now-last,dt=cl(ms/1000,0,.1);last=now;if(document.hidden||paused||busy){Q.hold();return;}if(!(phase==='help'&&T>.3))E.flush();let q=dt;while(q>1e-4){const h=min(q,1/30);sim(h);q-=h;}if(phase==='help'&&T>.3)return;draw();if(phase==='play'||phase==='intro')Q.frame(ms,phase==='intro');};requestAnimationFrame(loop);
 }
 boot().catch(e=>{window.__ERR=1;console.error(e);text('#loadt',tr('fail'));});

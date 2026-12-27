@@ -30,10 +30,11 @@ button.go:hover{background:#dccba9}
 .en{font-family:Fredoka,Huninn,sans-serif;font-weight:600;letter-spacing:.06em}
 .big{--s:72px;font-size:30px;padding:0 46px}.big.o{font-size:36px}.big svg.i{font-size:34px}
 .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-/* top right: language, sound, pause */
+/* top right: language, sound, full screen, pause */
 #bar3{position:fixed;z-index:3;top:calc(14px + var(--t));right:calc(14px + var(--r));display:flex;gap:10px}
 #bar3 button{background:var(--glass)}#bar3 button:hover{background:#4a3c30}
 #bLang{font-size:18px}
+#bFull[hidden],#bFull .off,:root.full #bFull .on{display:none}:root.full #bFull .off{display:block}
 [data-phase=load] #bar3{display:none}
 body:not([data-phase=play]) #bPause{display:none}
 .mute .off,.mute[aria-pressed=false] .on{display:none}.mute[aria-pressed=false] .off{display:block}
@@ -168,6 +169,8 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
   <symbol id="i-remote" viewBox="0 0 24 24"><rect x="2.500" y="5.500" width="19" height="12.500" rx="4"/><path d="M8.500 21.500h7M8.500 1.800 12 5.500l3.500-3.700"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3.200c.7-.2 1.400.1 1.700.8l1.300 3c.3.600.1 1.300-.4 1.700L8.300 9.900c1.100 2.500 3.300 4.700 5.800 5.800l1.200-1.300c.4-.5 1.100-.7 1.700-.4l3 1.300c.7.3 1 1 .8 1.700-.4 2-1.900 3.500-4 3.500C9.500 20.500 3.500 14.500 3.500 7.200c0-2.100 1.500-3.600 3.500-4Z"/><path d="M14.500 3.500a6.500 6.500 0 0 1 6 6"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13.300" r="7"/><path d="M12 9.500v3.800l2.600 1.600M3.300 7.300l3.500-3.200M20.700 7.300l-3.500-3.200M7 18.800l-1.700 2.400M17 18.800l1.700 2.400"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V5.500C4 4.700 4.700 4 5.500 4H9M15 4h3.500c.8 0 1.500.7 1.500 1.500V9M20 15v3.500c0 .8-.7 1.500-1.500 1.500H15M9 20H5.500C4.700 20 4 19.300 4 18.500V15"/></symbol>
+  <symbol id="i-unfull" viewBox="0 0 24 24"><path d="M9 4v3.500C9 8.300 8.300 9 7.500 9H4M20 9h-3.500C15.700 9 15 8.300 15 7.500V4M15 20v-3.500c0-.8.7-1.500 1.500-1.500H20M4 15h3.500c.8 0 1.500.7 1.500 1.500V20"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 6v12M16 6v12"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path class="f" stroke-width="2" style="stroke:currentColor" d="M8 5.500v13L18.500 12Z"/></symbol>
   <symbol id="i-again" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400L19.500 9M19.700 4v5h-5"/></symbol>
@@ -217,7 +220,7 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
   <div><button class="o big" id="pAgain" data-l="reroom"><svg class="i"><use href="#i-again"/></svg></button><span data-i="reroom"></span></div>
   <div><button class="o big" id="pHome" data-l="home"><svg class="i"><use href="#i-home"/></svg></button><span data-i="home"></span></div></div></div>
 <div class="sheet" id="end" role="dialog" aria-labelledby="eT" hidden><div><h2 id="eT"></h2><p id="eS"></p><div class="opt"><div><button class="go o big" id="eA" data-l="again"><svg class="i"><use href="#i-again"/></svg></button><span data-i="again"></span></div><div><button class="o big" id="eH" data-l="home"><svg class="i"><use href="#i-home"/></svg></button><span data-i="home"></span></div></div></div></div>
-<nav id="bar3"><button class="o en" id="bLang" data-l="lang">EN</button><button class="o mute" aria-pressed="true" data-l="sound"><svg class="i on"><use href="#i-son"/></svg><svg class="i off"><use href="#i-soff"/></svg></button><button class="o" id="bPause" data-l="paused"><svg class="i"><use href="#i-pause"/></svg></button></nav>
+<nav id="bar3"><button class="o en" id="bLang" data-l="lang">EN</button><button class="o mute" aria-pressed="true" data-l="sound"><svg class="i on"><use href="#i-son"/></svg><svg class="i off"><use href="#i-soff"/></svg></button><button class="o" id="bFull" data-l="fscr" hidden><svg class="i on"><use href="#i-full"/></svg><svg class="i off"><use href="#i-unfull"/></svg></button><button class="o" id="bPause" data-l="paused"><svg class="i"><use href="#i-pause"/></svg></button></nav>
 <div id="wait" role="status"><b id="waitt" style="font-weight:400"></b><span><i></i></span></div>
 <div id="load"><img src="img/title.webp" width="1000" height="795" alt=""><div id="track"><div id="bar"></div></div><p id="loadt" role="status"></p></div>
 <script type="module" src="js/game.js"></script>

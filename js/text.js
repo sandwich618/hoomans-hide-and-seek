@@ -1,6 +1,6 @@
 // 中文與英文文字。html 裡用 data-i（文字）與 data-l（按鈕的無障礙名稱）對應。
 const T={
- zh:{html:'zh-Hant',other:'EN',lang:'Switch to English',stage:'3D 遊戲畫面',help:'怎麼玩',sound:'聲音',noise:'你發出的聲音',
+ zh:{html:'zh-Hant',other:'EN',lang:'Switch to English',stage:'3D 遊戲畫面',help:'怎麼玩',sound:'聲音',fscr:'全螢幕',unfull:'離開全螢幕',noise:'你發出的聲音',
   goal:'在貓咪的夢境中，找到鬧鐘，叫醒貓咪',move:'移動',look:'轉動視角',jump:'跳躍、攀爬',low:'蹲低',slow:'慢走',use:'互動',laser:'紅外線筆',
   exc:'外圈是貓咪的興奮值。越滿，牠越敏銳、追得越快；躲好就會慢慢下降。',
   paused:'暫停',resume:'繼續',reroom:'換個房間',home:'首頁',again:'再玩一次',find:'在貓咪的夢境中，找到鬧鐘，叫醒貓咪',mistake:'貓咪以為自己看錯了',guard:'善用道具把貓咪引開',
@@ -10,7 +10,7 @@ const T={
   moonM:'月亮亮起：躲在暗處，貓咪比較看不到你',oddM:'貓咪看到東西在動，過來查看了',pushM:'小東西可以推著走，想爬上去就用跳的',full:'雙手抱著東西爬不上去，先放下吧',
   nipM:'放在地上，貓咪聞到就會過來打滾',gunM:'按按鈕噴泡泡，貓咪會追著泡泡跑',gun:'泡泡槍',
   mood:{sit:'發呆中',sleep:'睡覺中',bug:'玩耍中',belly:'打滾中',nip:'貓草打滾中',eat:'吃罐頭中',walk:'散步中',ball:'玩球中',notice:'發現你了',watch:'盯著你看',chase:'追過來了',search:'在找你',lure:'分心中',heed:'過來查看了',guard:'守著鬧鐘',top:'居高臨下'}},
- en:{html:'en',other:'中',lang:'切換成中文',stage:'3D game view',help:'How to play',sound:'Sound',noise:'The noise you make',
+ en:{html:'en',other:'中',lang:'切換成中文',stage:'3D game view',help:'How to play',sound:'Sound',fscr:'Full screen',unfull:'Leave full screen',noise:'The noise you make',
   goal:'Inside the cat’s dream, find the alarm clock and wake the cat',move:'Move',look:'Look around',jump:'Jump, climb',low:'Crouch',slow:'Sneak',use:'Interact',laser:'Laser pen',
   exc:'The ring is the cat’s excitement. The fuller it gets, the sharper and faster the cat. Hide, and it slowly drops.',
   paused:'Pause',resume:'Resume',reroom:'New room',home:'Home',again:'Play again',find:'Inside the cat’s dream, find the alarm clock and wake the cat',mistake:'The cat thinks it imagined you',guard:'Make good use of items to lure the cat away',
