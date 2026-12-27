@@ -151,7 +151,7 @@ uniform float uHole,uShift,uWpS; uniform vec3 uInk1,uInk2; uniform vec4 uCut; fl
 void cutaway(vec3 P){ float k=cutAt(P); if(k<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard; }
 void main(){ if(uHole>.5){ vec3 c=cameraPosition; if(((c.z<uBox0.z&&vP.z<uBox0.z+.036)||(c.z>uBox1.z&&vP.z>uBox1.z-.036)||(c.x<uBox0.x&&vP.x<uBox0.x+.036)||(c.x>uBox1.x&&vP.x>uBox1.x-.036)))discard; cutaway(vP); } vec3 N=normalize(vN),V=normalize(cameraPosition-vP); 
   vec3 tx=uHas>.5?texture(uTex,vU+vec2(uShift,0.)).rgb:vec3(1.); vec3 alb=uTint*tx;
-  if(uKind>2.5){ vec2 p=vec2(abs(N.x)>.5?vP.z:vP.x,.07-vP.y)*uWpS; vec3 k=texture(uTex,p).rgb; tx=vec3(.80+.35*(texture(uFab,p*2.3).r-.69)); alb=mix(mix(uTint,uInk1,k.r),uInk2,k.g)*tx; } // printed paper
+  if(uKind>2.5&&uKind<3.5){ vec2 p=vec2(abs(N.x)>.5?vP.z:vP.x,.07-vP.y)*uWpS; vec3 k=texture(uTex,p).rgb; tx=vec3(.80+.35*(texture(uFab,p*2.3).r-.69)); alb=mix(mix(uTint,uInk1,k.r),uInk2,k.g)*tx; } // printed paper
   if(N.y>.7&&vP.y<.05){ float n1=texture(uFab,vP.xz*9.).r-.69,n2=texture(uFab,vP.zx*23.+.3).r-.69,near=1.-smoothstep(.5,1.6,distance(cameraPosition,vP)); alb*=1.+near*(uRough>.9?(n1*.5+n2*1.0):(texture(uFab,vec2(vP.x*2.2,vP.z*26.)).r-.69)*.9); } // close-up fibre and grain
   vec3 li=texture(uLmI,vL).rgb; li*=li*uLmS.x; vec3 lj=texture(uLmJ,vL).rgb; lj=lj*lj+2e-4; li*=uFill*dot(lj,uLW)/(lj.r+lj.g+lj.b); // share of each lamp in the bounced light
   vec3 ld=vec3(texture(uLmD,vL).rg,texture(uLmW,vL).r); ld*=ld*uLmS.y*uLW*uKd;
@@ -161,10 +161,11 @@ void main(){ if(uHole>.5){ vec3 c=cameraPosition; if(((c.z<uBox0.z&&vP.z<uBox0.z
   float dk=(dot(ld,sh)+.015)/(ld.x+ld.y+ld.z+.015); li*=mix(.50,1.,dk); // the lamps also fill the room by bouncing, so a shadow dims that share too
   vec3 E=uWarm*(li*ao+dot(ld,sh)*mix(1.,ao,.35))+tvLight(vP,N)*ao; E=E*1.75/(1.+dot(E,vec3(.33))*1.15); vec3 c=alb*E;
   if(uKind>.5&&uKind<1.5){ c=tx*uTint*.16+c*.05; }                       // night window
-  if(uKind>1.5&&uKind<2.5&&uTv.w>.002){ vec3 sd=normalize(cross(vec3(0.,1.,0.),uTvN)); vec2 q=vec2(dot(vP-uTv.xyz,sd),vP.y-uTv.y)*1.45; vec3 k=mix(vec3(.02,.16,.34),vec3(.10,.55,.72),smoothstep(-.6,.6,q.y)+.10*sin(q.x*5.+uTime*.8)*sin(q.y*7.-uTime)); // fish on the telly
+  if(uKind>1.5&&uKind<2.5&&uTv.w>.002){ vec3 sd=normalize(cross(vec3(0.,1.,0.),uTvN)); vec2 q=vec2(dot(vP-uTv.xyz,sd),vP.y-uTv.y)*(uShift>0.?uShift:1.45); vec3 k=mix(vec3(.02,.16,.34),vec3(.10,.55,.72),smoothstep(-.6,.6,q.y)+.10*sin(q.x*5.+uTime*.8)*sin(q.y*7.-uTime)); // fish on the telly
     k=mix(k,vec3(.85,.70,.42),smoothstep(-.42,-.50,q.y+.03*sin(q.x*9.)));
     for(int i=0;i<5;i++){ float f=float(i),dir=mod(f,2.)<.5?1.:-1.,sp=.16+.07*f; vec2 c=vec2((fract(f*.37+uTime*sp*.45)*2.8-1.4)*dir,.30-.17*f+.05*sin(uTime*1.7+f*2.)); vec2 g=(q-c)*vec2(dir,1.); float w=.02*sin(uTime*9.+f)*smoothstep(.05,-.2,g.x); g.y+=w; float bd=length(g/vec2(.13,.065)),tl=max(abs(g.y)-(-g.x-.10)*.75,max(-g.x-.21,g.x+.10)); vec3 col=i==0?vec3(1.,.42,.10):i==1?vec3(1.,.78,.16):i==2?vec3(.95,.30,.34):i==3?vec3(.98,.95,.85):vec3(1.,.55,.2); float in1=max(1.-smoothstep(.95,1.03,bd),1.-smoothstep(-.004,.006,tl)); col*=1.-.35*step(.5,fract(g.x*9.+.2)); k=mix(k,col,in1); k=mix(k,vec3(.02),1.-smoothstep(.010,.014,length(g-vec2(.075,.012)))); }
     c=k*k*1.5*min(1.,uTv.w)+c*.3; }
+  if(uKind>3.5)c=pow(texture(uTex,vU).rgb,vec3(1.15))*.62+c*.10; // the computer at work
   c+=uGlow*tx;
   // light dot spill
   vec3 dd=uDot.xyz-vP; c+=alb*vec3(1.,.42,.26)*uDot.w*.0075/(dot(dd,dd)+.006)*max(0.,N.y*.7+.3);

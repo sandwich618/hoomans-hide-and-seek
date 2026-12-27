@@ -3,9 +3,9 @@ import { MAKE, COVER, BALLS, ITEMS, step } from './props.js';
 const { sin, cos, abs, sqrt, min, max, PI, floor, hypot, atan2 } = Math, TAU=PI*2;
 const cl=(x,a=0,b=1)=>min(b,max(a,x)), ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x);};
 export const rng=s=>{let a=s>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};};
-export const KEYS='ABCDEF', BEDS='GHI';
+export const KEYS='ABCDEF', BEDS='GHI', STUD='JKL', REAL={living:'A',bed:'G',study:'J'};
 export const LAMPS=[['flamp',-2.52,1.44,-2.12],['tv',2.46,.95,.84],['fix',.2,2.55,4.03]];
-export const ROOMS={living:{x0:-3.1,x1:2.75,z0:-2.8,z1:4.2,h:2.7},bed:{x0:-2.8,x1:2.8,z0:-2.8,z1:3.4,h:2.7}}, sceneOf=L=>BEDS.includes(L)?'bed':'living';
+export const ROOMS={living:{x0:-3.1,x1:2.75,z0:-2.8,z1:4.2,h:2.7},bed:{x0:-2.8,x1:2.8,z0:-2.8,z1:3.4,h:2.7},study:{x0:-2.8,x1:2.8,z0:-2.8,z1:3.4,h:2.7}}, sceneOf=L=>BEDS.includes(L)?'bed':STUD.includes(L)?'study':'living';
 export const ROOM={...ROOMS.living}, STEP=.036;
 /* furniture in its original place; one list per group. notop: nobody can stand on it. air: does not block sight */
 const b=(x0,x1,y0,y1,z0,z1,o={})=>({t:'b',x:(x0+x1)/2,z:(z0+z1)/2,yaw:0,hx:(x1-x0)/2,hz:(z1-z0)/2,y0,y1,...o});
@@ -79,6 +79,25 @@ const FURN_B={
   basket:[c(-2.45,-1.95,.215,0,.26,{notop:1})],
   wl:[...SIDE([[.155,1.94],[.31,1.73],[.465,1.94],[.62,1.73],[.775,1.94]],-2.7),b(-2.8,-2.55,.9025,.9375,2.05,3.35),b(-2.8,-2.55,1.205,1.225,2.76,3.34,{notop:1,nc:1}),b(-2.570,-2.552,.94,1.205,2.765,3.035,{notop:1,nc:1}),b(-2.577,-2.559,.94,1.205,3.31,3.34,{notop:1,nc:1}),b(-2.8,-2.676,.9375,1.07,2.355,2.53,{notop:1})],
 };
+/* ---- the study, same tables; numbers match study.py ---- */
+const LV=[.2675,.5875,.9075,1.2275,1.5475,1.8675,2.1875,2.5075], BZ=[-1.90,-1.3167,-.7333,-.15], NT={notop:1}, TH={notop:1,thin:1}, books=(k,z,l,h=.25)=>b(-2.77,-2.55,LV[k],LV[k]+h,z,z+l,NT);
+const FURN_S={
+  // solid front, a chest of drawers at either end, a hollow for the knees that opens to the owner's side
+  desk:[b(-1.41,-.69,.69,.74,-1.37,.27),b(-.775,-.72,0,.69,-1.37,.27,NT),b(-1.385,-.72,0,.69,-1.36,-.92,NT),b(-1.385,-.72,0,.69,-.18,.26,NT),
+    {...b(-1.39,-.75,.835,1.225,-1.17,-1.12,NT),yaw:-.22},{...b(-1.19,-.95,.74,.76,-1.27,-1.09),yaw:-.22},b(-1.09,-1.02,.76,.9,-1.215,-1.18,NT),{...b(-1.36,-1.0,.74,.764,-.9225,-.7975),yaw:-1.32},c(-.83,-.83,.04,.74,.78,NT),b(-1.365,-1.135,.74,.833,.02,.20),c(-.81,-.13,.045,.74,.86,NT),c(-.89,.11,.092,.74,.765),c(-.87,.15,.03,.765,1.10,TH),c(-1.05,-.05,.10,1.15,1.33,TH),
+    c(-1.73,-.53,.045,0,.56,NT),...[0,1,2,3,4].map(i=>{const a=i*TAU/5+.3;return c(-1.73+cos(a)*.24,-.53+sin(a)*.24,.028,0,.09,TH);}),b(-1.96,-1.50,.56,.68,-.77,-.29),b(-2.06,-1.93,.76,1.21,-.75,-.31,NT),...[-.272,.272].map(z=>b(-1.86,-1.62,.787,.813,-.53+z-.025,-.53+z+.025,{notop:1,nc:1,thin:1}))],
+  case:[...LV.map((y,k)=>b(-2.8,-2.49,y-.035,y,-1.91,k<4?.46:-.14)),...BZ.map((z,k)=>{const q=min(max(z,-1.8825),-.1675);return b(-2.8,-2.49,.245,2.5,q-.0175,q+.0175,NT);}),b(-2.8,-2.5,.245,1.215,.415,.45,NT),b(-2.8,-2.768,.25,2.5,-1.90,-.15,NT),b(-2.8,-2.768,.25,1.22,-.15,.45,NT),
+    ...[-1.83,-1.3167,-.7333,-.15,.38].flatMap(z=>[-2.76,-2.54].map(x=>c(x,z,.022,0,.235,TH))),...[0,1,2,3].flatMap(k=>BZ.slice(0,3).map(z=>books(k,z+.02,.53))),b(-2.76,-2.54,LV[0],LV[0]+.22,-.13,.38,NT),c(-2.70,.29,.062,.5875,.70,NT),books(2,-.13,.27),books(2,.14,.26,.11),
+    b(-2.76,-2.54,1.2275,1.40,-.12,.01,NT),c(-2.70,.36,.055,1.2275,1.33,NT),...SIDE([[.155,.58],[.31,.79],[.465,.58],[.62,.79],[.775,.58],[.93,.79],[1.085,.58]],-2.7),
+    ...[-1.71,-1.33].flatMap(z=>[0,.3,.6,.9].map(y=>c(-2.453+.36*(1-(y+.15)/2.1),z,.03,y,y+.3,TH)))],
+  arm:[b(1.86,2.50,.175,.45,.20,.90,{notop:1,seat:1,e:2.9,D:6.3}),b(2.42,2.68,.175,.94,.17,.93,NT),b(1.86,2.56,.175,.57,.105,.275,{notop:1,seat:1,e:3,D:6.3}),b(1.86,2.56,.175,.57,.825,.995,{notop:1,seat:1,e:3,D:6.3}),...legs([1.91,2.53],[.22,.88],.024,.18),b(2.225,2.415,0,.147,1.06,1.28)],
+  case2:[b(2.47,2.8,0,2.18,-2.235,-1.165,NT)],
+  flamp:[c(2.36,-.42,.10,.62,1.2,NT),...[0,1,2].flatMap(i=>[[0,.2],[.2,.42],[.42,.62]].map(([y0,y1])=>{const a=i*TAU/3+.5,r=.27-.2*(y0+y1)/2;return c(2.36+cos(a)*r,-.42+sin(a)*r,.024,y0,y1,TH);}))],
+  cab:[b(-1.90,-.80,.57,.60,-2.78,-2.34),b(-1.90,-.80,.2325,.2625,-2.78,-2.35),...[-1.8875,-1.35,-.8125].map(x=>b(x-.0125,x+.0125,.26,.57,-2.78,-2.36,NT)),b(-1.90,-.80,.26,.57,-2.78,-2.76,NT),b(-1.885,-1.365,.266,.566,-2.364,-2.346,NT),b(-.821,-.803,.266,.566,-2.35,-1.83,{notop:1,nc:1}),b(-1.313,-1.107,.2625,.505,-2.75,-2.51,NT),
+    b(-1.79,-1.35,.60,.77,-2.75,-2.41,NT),b(-1.275,-1.105,.60,.665,-2.70,-2.58),c(-.93,-2.64,.095,.60,.82,NT),b(-1.13,-.91,0,.135,-2.30,-2.10),...legs([-1.84,-.86],[-2.72,-2.40],.02,.2325)],
+  globe:[c(-2.44,-2.40,.235,.44,.86,NT),...[0,1,2,3].map(i=>{const a=i*PI/2+.4;return c(-2.44+cos(a)*.21,-2.40+sin(a)*.21,.02,0,.62,TH);})],
+  plant:FURN_B.plant,basket:[c(-2.45,1.18,.168,0,.28,NT),c(-2.235,1.28,.045,0,.085,TH)],wl:FURN_B.wl,
+};
 const SCN={
   living:{furn:FURN,fix:FIX,stairs:STAIRS,spots:SPOTS,tops:TOPS,ways:WAYS,lamps:LAMPS,seat:'sofa',c:[-.1,.7],mid:[-.15,.7],
     bx:[-2.8,2.4],bz:[-2.5,3.8],sx:[-2.8,2.45],sz:[-2.5,3.85],ix:[-2.9,2.55],iz:[-2.6,4.0],need:1100,min:1000,
@@ -95,6 +114,18 @@ const SCN={
     high:[['bed',-1.1,-1,-.35],['desk',2.38,.74,.90],['dresser',-1.62,.75,3.05],['nstand',-2.40,.52,.75]],sw:['wl',-2.799,1.73,PI/2],
     // where the projector throws its picture: middle on the wall, direction into the room
     screen:{G:[-1.405,-2.8,0,1],H:[2.8,.33,-1,0],I:[2.8,-1.75,-1,0]}},
+  study:{furn:FURN_S,seat:'arm',c:[.3,.5],bx:[-2.5,2.5],bz:[-2.5,3.1],sx:[-2.5,2.5],sz:[-2.5,3.1],ix:[-2.6,2.6],iz:[-2.6,3.2],need:800,min:700,
+    fix:[b(.135,.605,0,2.36,-2.663,-2.607,{notop:1,nc:1}),b(1.495,1.965,0,2.36,-2.663,-2.607,{notop:1,nc:1})],
+    stairs:{desk:{h:.74,n:[.13,.28,.43,.585],at:[[-.578,-.95,0,1],[-.578,-.34,0,-1],[-.578,-.45,1,0],[-.578,-.42,0,1],[-1.05,.382,1,0],[-1.15,.382,-1,0],[-1.0,.382,0,1],[-1.522,.12,0,1],[-1.522,.12,-1,0]]},
+      case:{h:.5875,n:[.145,.29,.44],at:[[-2.388,.12,1,0],[-2.388,.20,0,-1],[-2.388,.05,0,-1]]},arm:{h:.46,n:[.115,.23,.345],at:[[1.748,.50,-1,0],[1.748,.50,0,1],[1.748,.60,0,-1]]},cab:{h:.60,n:[.15,.30,.45],at:[[-1.255,-2.228,-1,0],[-1.255,-2.228,0,1]]}},
+    spots:{desk:[[-.80,.74,-.42,PI/2,2.0],[-1.70,.68,-.45,PI/2,1.6],[-.92,0,-.55,-PI/2,1.5]],case:[[-2.62,.5875,.10,PI/2,2.0],[-2.62,1.2275,.17,PI/2,1.9],[-2.66,0,-1.0,PI/2,1.3]],arm:[[2.06,-1,.42,-PI/2,2.2],[2.35,0,.55,-PI/2,1.5]],cab:[[-1.19,.60,-2.45,0,1.4],[-.96,.2625,-2.50,0,2.2]],
+      wl:[[-2.685,.9375,2.92,PI/2,2.0],[-2.685,.9375,2.22,PI/2,1.1]],fix:[[.37,0,-2.735,0,1.6]]},
+    tops:[{g:'desk',y:.74,at:[-1.43,-.67,-1.39,.29],lo:.70,hi:.92,c:[-1.12,-.98,-.75,-.20],far:1.35},{g:'arm',y:.46,at:[1.84,2.60,.08,1.02],lo:.36,hi:.72,c:[2.04,2.12,.48,.62]}],
+    ways:[['case',-2.47,.58],['case',-2.36,-.90],['wl',-2.48,1.94],['fix',1.05,-2.60],['cab',-1.02,-1.97]],
+    lamps:[['flamp',2.36,1.44,-.42],['desk',-1.0866,1.2174,-.0684,[-.30,-.80,-.52]],['fix',.55,2.28,3.23]],
+    high:[['desk',-.85,.74,-.55],['case',-2.62,1.2275,.2],['cab',-1.2,.60,-2.45],['arm',2.05,-1,.6]],sw:['wl',-2.789,1.73,PI/2],
+    big:pick=>[['carton',1],['bag',1],['carton',1],[pick(['tunnel','carton']),1],[pick(['cathouse','bag','tunnel']),.5]],
+    first:['standbook','tissue','block'],small:['standbook','standbook','standbook','mugtall','mugtall','block','block','pad','mouse','tissue','slipper','milk']},
 };
 export class World{
   constructor(layouts){this.layouts=layouts;this.seatGrid=null;this.dyn=[];}
@@ -107,7 +138,7 @@ export class World{
   seatAt(x,z){const G=this.seatGrid;if(!G)return .53;const[u,v]=this.inv(this.S.seat,x,z),a=cl((u-G.x0)/G.s,0,G.nx-1.001),d=cl((v-G.z0)/G.s,0,G.nz-1.001),i=floor(a),j=floor(d),f=a-i,g=d-j,k=j*G.nx+i,H=G.h;return(H[k]*(1-f)+H[k+1]*f)*(1-g)+(H[k+G.nx]*(1-f)+H[k+G.nx+1]*f)*g;}
   // the top she is on, if the cat can follow her there, and the place on it closest to her
   topAt(x,y,z){for(const t of this.S.tops){if(y<t.lo||y>t.hi)continue;const[u,v]=this.inv(t.g,x,z),A=t.at,C=t.c;if(u<A[0]||u>A[1]||v<A[2]||v>A[3])continue;const[a,b]=this.xf(t.g,cl(u,C[0],C[1]),cl(v,C[2],C[3]));const e=t.far?this.xf(t.g,cl(u,A[0]+.22,A[1]-.22),cl(v,A[2]+.2,A[3]-.2)):[a,b];return{g:t.g,y:t.y,x:a,z:b,ux:e[0],uz:e[1],far:t.far};}return null;}
-  floorAt(x,z){const R=this.rug;if(!R)return 0;if(this.S!==SCN.bed)return .022*(1-ss(1.24,1.32,hypot(x-R[0],z-R[1])));const[u,v]=this.inv('rug',x,z),a=max(0,abs(u-.45)-.89),d=max(0,abs(v-.15)-.62);return .024*(1-ss(.13,.17,hypot(a,d)));}
+  floorAt(x,z){const R=this.rug;if(!R)return 0;if(this.S===SCN.living)return .022*(1-ss(1.24,1.32,hypot(x-R[0],z-R[1])));const[u,v]=this.inv('rug',x,z),a=max(0,abs(u-.45)-.89),d=max(0,abs(v-.15)-.62);return .024*(1-ss(.13,.17,hypot(a,d)));}
   // highest surface under a small footprint that is not above y+up
   ground(x,z,y,r=.012,up=STEP){let g=this.floorAt(x,z),at=null;for(const q of this.cols){if(q.soft){const[u,v]=this.loc(q,x,z),d=hypot(u,v),h=q.y1*(1-ss(q.hx*.80,q.hx*1.12,d));if(h>g&&h<=y+.075){g=h;at=q;}continue;}if(q.seat){if(q.y0<y+.4&&this.inside(q,x,z,r)){const h=this.seatAt(x,z);if(h>g&&h<=y+up+.03){g=h;at=q;}}continue;}if(q.notop||q.y1<=g||q.y1>y+up)continue;if(this.inside(q,x,z,r)){g=q.y1;at=q;}}this.on=at;return g;}
   ceil(x,z,y,r=.03){let h=9;for(const q of this.cols){if(q.soft||q.air)continue;if(q.y0>y+.03&&q.y0<h&&this.inside(q,x,z,r))h=q.y0;}return h;}
@@ -129,10 +160,10 @@ export class World{
   gen(seed,layout){const R=rng(seed);for(let k=0;k<60;k++){const L=layout||KEYS[floor(R()*KEYS.length)];if(this.build(R,L))return this;}throw new Error('no room');}
   build(R,L){this.key=L;const S=this.S,{furn:FURN,fix:FIX,stairs:STAIRS,spots:SPOTS,ways:WAYS}=S,bedr=S===SCN.bed;Object.assign(ROOM,ROOMS[this.scene]);this.L=this.layouts[L];this.cols=[];this.balls=[];this.props=[];this.stairs=[];this.items=[];this.hides=[];const pick=a=>a[floor(R()*a.length)],range=(a,d)=>a+(d-a)*R();
     this.rug=[this.L.rug[2],this.L.rug[3]];
-    for(const g in FURN)for(const q of FURN[g]){const[x,z]=this.xf(g,q.x,q.z);let ry=this.L[g][4];const n={...q,x,z,g};if(q.t==='b'||q.hx!==q.hz)n.yaw=ry;this.cols.push(n);}
+    for(const g in FURN)for(const q of FURN[g]){const[x,z]=this.xf(g,q.x,q.z);let ry=this.L[g][4];const n={...q,x,z,g};if(q.t==='b'||q.hx!==q.hz)n.yaw=ry+q.yaw;this.cols.push(n);}
     for(const q of FIX)this.cols.push({...q,g:'fix'});
     const keep=[]; // circles that must stay clear
-    if(!bedr)keep.push([...this.xf('flamp',-2.52,-2.12),.34]); // a way through under the floor lamp
+    if(FURN.flamp){const q=FURN.flamp[0];keep.push([...this.xf('flamp',q.x,q.z),.34]);} // a way through under the floor lamp
     const free=(x,z,r,m=0)=>{if(x<ROOM.x0+r||x>ROOM.x1-r||z<ROOM.z0+r||z>ROOM.z1-r)return false;for(const q of this.cols){if(q.y0>.36)continue;if(q.g==='rug')continue;if(this.inside(q,x,z,r+m))return false;}for(const o of this.balls)if(hypot(o.x-x,o.z-z)<o.r+r+m)return false;for(const k of keep)if(hypot(k[0]-x,k[1]-z)<k[2]+r)return false;return true;};
     this.free=free;
     const put=(P,x,z,yaw,o={})=>{const cs=cos(yaw),sn=sin(yaw),y=o.y??this.flat(x,z,P.r);const e={geo:P.geo,x,z,yaw,y,r:P.r,name:o.name,hide:P.hide};this.props.push(e);for(const q of P.col)this.cols.push({...q,x:x+q.x*cs+q.z*sn,z:z-q.x*sn+q.z*cs,yaw:q.t==='c'&&q.hx===q.hz?0:q.yaw+yaw,y0:q.y0+(q.y0>.001?y:0),y1:q.y1+y,soft:P.soft,small:P.small,g:o.name});return e;};
@@ -143,14 +174,14 @@ export class World{
       if(!ok)return false;}
     for(const[g,x,z]of WAYS)keep.push([...this.xf(g,x,z),.13]);
     // big hiding places, mostly along the walls with the opening toward the room
-    const big=bedr?[['laundry',1],['carton',1],['bag',1],[pick(['tunnel','carton']),1],[pick(['cathouse','bag','tunnel']),R()<.5]]:[['carton',1],['cathouse',1],['bag',1],[pick(['tunnel','carton']),1],[pick(['tunnel','bag','carton']),R()<.5]];
+    const big=S.big?S.big(pick).map(([k,p])=>[k,p===1||R()<p]):bedr?[['laundry',1],['carton',1],['bag',1],[pick(['tunnel','carton']),1],[pick(['cathouse','bag','tunnel']),R()<.5]]:[['carton',1],['cathouse',1],['bag',1],[pick(['tunnel','carton']),1],[pick(['tunnel','bag','carton']),R()<.5]];
     for(const[k,on]of big){if(!on)continue;const P=MAKE[k](R);let done=0;for(let i=0;i<90&&!done;i++){const x=range(ROOM.x0+P.r*.8,ROOM.x1-P.r*.8),z=range(ROOM.z0+P.r*.8,ROOM.z1-P.r*.8),wall=min(x-ROOM.x0,ROOM.x1-x,z-ROOM.z0,ROOM.z1-z);if(i<60&&wall>1.1&&k!=='tunnel')continue;if(!free(x,z,P.r*.86,.05))continue;const yaw=atan2(S.c[0]-x+range(-.8,.8),S.c[1]-z+range(-.8,.8));if(!free(x+sin(yaw)*.42,z+cos(yaw)*.42,.10))continue;const e=put(P,x,z,yaw,{name:k});keep.push([x+sin(yaw)*.40,z+cos(yaw)*.40,.14]);if(P.open===2)keep.push([x-sin(yaw)*.46,z-cos(yaw)*.46,.12]);for(const[a,d]of P.hide)this.hides.push({x:x+a*cos(yaw)+d*sin(yaw),z:z-a*sin(yaw)+d*cos(yaw),yaw,k});done=1;}if(!done&&k==='cathouse')return false;}
     // cover in the middle of the room, so that crossing it is not a run over open ground
-    {const L=Object.keys(COVER).map(k=>[R(),k]).sort((a,d)=>a[0]-d[0]).slice(0,4),P0=[];for(const[,k]of L){const P=COVER[k](R);for(let t=0;t<70;t++){const a=R()*TAU,q=.25+1.35*sqrt(R()),x=S.mid[0]+cos(a)*q,z=S.mid[1]+sin(a)*q*1.15;if(P0.some(o=>hypot(o[0]-x,o[1]-z)<.85)||!free(x,z,P.r+.04,.06))continue;put(P,x,z,R()*TAU,{name:k});P0.push([x,z]);if(k==='stool'||k==='arch')this.hides.push({x,z,yaw:0,k});break;}}if(P0.length<3)return false;}
+    {const L=Object.keys(COVER).map(k=>[R(),k]).sort((a,d)=>a[0]-d[0]).slice(0,4),P0=[];for(const[,k]of L){const P=COVER[k](R);for(let t=0;t<70;t++){const a=R()*TAU,q=.25+1.35*sqrt(R()),x=(S.mid||this.rug)[0]+cos(a)*q,z=(S.mid||this.rug)[1]+sin(a)*q*1.15;if(P0.some(o=>hypot(o[0]-x,o[1]-z)<.85)||!free(x,z,P.r+.04,.06))continue;put(P,x,z,R()*TAU,{name:k});P0.push([x,z]);if(k==='stool'||k==='arch')this.hides.push({x,z,yaw:0,k});break;}}if(P0.length<3)return false;}
     // balls
     const nb=3+floor(R()*3),bk=['beach','yarn','felt','beach'];for(let i=0;i<nb;i++){const B=BALLS[bk[floor(R()*4)]](R);for(let t=0;t<60;t++){const x=range(...S.bx),z=range(...S.bz);if(free(x,z,B.r+.05,.05)){this.balls.push({...B,x,z,y:B.r+this.floorAt(x,z),vx:0,vz:0,q:[0,0,0,1],q0:R()*6});break;}}}
     // low cover: just big enough for her
-    const smalls=bedr?['block','slipper','slipper','clothes','clothes','clothes','sockball','tissue','mugtall','standbook','standbook','milk','mouse','pad']:['block','block','block','slipper','tissue','milk','mugtall','bowl','standbook','standbook','mouse','pad'];const n=9+floor(R()*4);const cl0=[];for(let i=0;i<n;i++){const k=i<3?(bedr?['slipper','clothes','standbook']:['block','tissue','standbook'])[i]:pick(smalls);const P=MAKE[k](R);for(let t=0;t<50;t++){const x=range(...S.sx),z=range(...S.sz);if(!free(x,z,P.r+.03,.05))continue;if(cl0.some(q=>hypot(q[0]-x,q[1]-z)<.55))continue;const yaw=k==='slipper'?range(-1,1):R()*TAU;put(P,x,z,yaw,{name:k});cl0.push([x,z]);
+    const smalls=S.small||(bedr?['block','slipper','slipper','clothes','clothes','clothes','sockball','tissue','mugtall','standbook','standbook','milk','mouse','pad']:['block','block','block','slipper','tissue','milk','mugtall','bowl','standbook','standbook','mouse','pad']);const n=9+floor(R()*4);const cl0=[];for(let i=0;i<n;i++){const k=i<3?(S.first||(bedr?['slipper','clothes','standbook']:['block','tissue','standbook']))[i]:pick(smalls);const P=MAKE[k](R);for(let t=0;t<50;t++){const x=range(...S.sx),z=range(...S.sz);if(!free(x,z,P.r+.03,.05))continue;if(cl0.some(q=>hypot(q[0]-x,q[1]-z)<.55))continue;const yaw=k==='slipper'?range(-1,1):R()*TAU;put(P,x,z,yaw,{name:k});cl0.push([x,z]);
         if(k==='slipper'){const s2=MAKE.slipper(R),q=[x+cos(yaw)*.16,z-sin(yaw)*.16];if(free(...q,.12,.0))put(s2,...q,yaw+range(-.4,.4),{name:k});}
         if(k==='block'&&R()<.6){const s2=MAKE.block(R),a=R()*TAU,q=[x+cos(a)*.21,z+sin(a)*.21];if(free(...q,.09,.0))put(s2,...q,R()*TAU,{name:k});}break;}}
     // navigation
@@ -176,17 +207,17 @@ export class World{
     // every lamp has its own brightness; now and then one is out, but one is always bright enough to see by
     {const a=[0,1,2].map(()=>.15+.95*R());if(R()<.45)a[floor(R()*3)]=0;const m=a.indexOf(max(...a));a[m]=max(a[m],1+.2*R());this.lamps=a;this.wallLamp=a[2]||.95;}
     this.phone=null;if(kinds.includes('phone')){const P=ITEMS.landline();let p=null;if(!p){const q=spot(.15,1.2);if(!q)return false;p=[...q,atan2(this.rug[0]-q[0],this.rug[1]-q[2])];}this.phone={x:p[0],y:p[1],z:p[2],yaw:p[3],geo:P.geo,r:P.r};this.cols.push({...P.col[0],x:p[0],z:p[2],yaw:p[3],y0:p[1],y1:p[1]+.10,notop:1,small:1,g:'phone'});}
-    this.placeTv();const{x:tx,z:tz}=this.tv,tvD=bedr?.52:.85;if(bedr)keep.push([tx+this.tv.nx*.4,tz+this.tv.nz*.4,.3]);{const f=this.near(this.nav,tx+this.tv.nx*tvD,tz+this.tv.nz*tvD,.8);if(!f)return false;this.tv.sx=this.nav.x0+f[0]*this.nav.s;this.tv.sz=this.nav.z0+f[1]*this.nav.s;}
+    this.placeTv();const{x:tx,z:tz}=this.tv,tvD=bedr?.52:S===SCN.study?1.5:.85;if(bedr)keep.push([tx+this.tv.nx*.4,tz+this.tv.nz*.4,.3]);{const f=this.near(this.nav,tx+this.tv.nx*tvD,tz+this.tv.nz*tvD,.8);if(!f)return false;this.tv.sx=this.nav.x0+f[0]*this.nav.s;this.tv.sz=this.nav.z0+f[1]*this.nav.s;}
     // refresh the cat's map now that the phone and clock stand
     this.nav=this.grid(.08,.105,q=>!q.cloth&&q.y0<.30&&q.y1>.05);this.main=this.flood(this.nav,this.near(this.nav,this.catStart.x,this.catStart.z));return this.main.n>S.min;}
   // the real living room, before and after the dream
   get scene(){return sceneOf(this.key);}
-  bare(L){this.key=L;Object.assign(ROOM,ROOMS[this.scene]);this.L=this.layouts[L];this.cols=[];this.balls=[];this.props=[];this.items=[];this.hides=[];this.stairs=[];this.phone=null;this.rug=[this.L.rug[2],this.L.rug[3]];const F=this.S.furn;for(const g in F)for(const q of F[g]){const[x,z]=this.xf(g,q.x,q.z),n={...q,x,z,g};if(q.t==='b'||q.hx!==q.hz)n.yaw=this.L[g][4];this.cols.push(n);}this.clock={};this.placeTv();return this;}
+  bare(L){this.key=L;Object.assign(ROOM,ROOMS[this.scene]);this.L=this.layouts[L];this.cols=[];this.balls=[];this.props=[];this.items=[];this.hides=[];this.stairs=[];this.phone=null;this.rug=[this.L.rug[2],this.L.rug[3]];const F=this.S.furn;for(const g in F)for(const q of F[g]){const[x,z]=this.xf(g,q.x,q.z),n={...q,x,z,g};if(q.t==='b'||q.hx!==q.hz)n.yaw=this.L[g][4]+q.yaw;this.cols.push(n);}this.clock={};this.placeTv();return this;}
   // the telly, or the picture the projector throws on the bedroom wall
-  placeTv(){const s=this.S.screen?.[this.key];if(s){this.tv={x:s[0],y:1.35,z:s[1],nx:s[2],nz:s[3]};return;}const[tx,tz]=this.xf('tv',2.50,-.42),ty=this.L.tv[4];this.tv={x:tx,z:tz,y:.99,nx:-cos(ty),nz:sin(ty)};}
+  placeTv(){const s=this.S.screen?.[this.key];if(s){this.tv={x:s[0],y:1.35,z:s[1],nx:s[2],nz:s[3]};return;}if(this.scene==='study'){const[x,z]=this.xf('desk',-1.07,-1.15),a=this.L.desk[4]-.22;this.tv={x,y:1.03,z,nx:sin(a),nz:cos(a)};return;}const[tx,tz]=this.xf('tv',2.50,-.42),ty=this.L.tv[4];this.tv={x:tx,z:tz,y:.99,nx:-cos(ty),nz:sin(ty)};}
   /* ---- light ---- */
   // how much lamp light falls on a point: 1 is well lit, below about .2 is a dark corner
-  light(x,y,z){let s=0;if(!this.lamps)return 1;for(let k=0;k<3;k++){const v=this.lamps[k];if(v<.02)continue;const[g,a,h,c]=this.S.lamps[k],[X,Z]=this.xf(g,a,c),d={x:X-x,y:h-y,z:Z-z},q=d.x*d.x+d.y*d.y+d.z*d.z,n=sqrt(q),e=min(.5,.25/n);d.x*=1-e;d.y*=1-e;d.z*=1-e;const o=this.ray({x,y,z},d,0,true);s+=v*(o>=.99?1:.10)*3.4*max(.25,d.y/n+.2)/(q+.4);}return s;}
+  light(x,y,z){let s=0;if(!this.lamps)return 1;for(let k=0;k<3;k++){const v=this.lamps[k];if(v<.02)continue;const[g,a,h,c,ax]=this.S.lamps[k],[X,Z]=this.xf(g,a,c),d={x:X-x,y:h-y,z:Z-z},q=d.x*d.x+d.y*d.y+d.z*d.z,n=sqrt(q),e=min(.5,.25/n);d.x*=1-e;d.y*=1-e;d.z*=1-e;const o=this.ray({x,y,z},d,0,true);let cone=1;if(ax){const[p,r]=this.xf(g,a+ax[0],c+ax[2]);cone=.06+.94*ss(.50,.72,((x-X)*(p-X)+(y-h)*ax[1]+(z-Z)*(r-Z))/n);}s+=v*cone*(o>=.99?1:.10)*3.4*max(.25,d.y/n+.2)/(q+.4);}return s;}
   toggleLamp(){const on=this.lamps[2]<.02;if(!on)this.wallLamp=this.lamps[2];this.lamps[2]=on?this.wallLamp:0;return on;}
   // the robot marches on, turning a little when something is in its way
   march(o,dt){o.run=max(0,o.run-dt);const v=.28*min(1,o.run*2),p={x:o.x+sin(o.yaw)*v*dt,z:o.z+cos(o.yaw)*v*dt},hit=this.push(p,.042,o.y,o.y+.12,.03,o.col);if(hit){const s=hit.nx*cos(o.yaw)-hit.nz*sin(o.yaw);o.yaw+=dt*2.2*(s>=0?1:-1);}o.x=p.x;o.z=p.z;o.y=this.ground(o.x,o.z,o.y,.02,.03);o.col.x=o.x;o.col.z=o.z;o.col.y0=o.y;o.col.y1=o.y+.13;}

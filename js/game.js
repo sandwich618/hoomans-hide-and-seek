@@ -1,6 +1,6 @@
 // 遊戲流程：首頁、開頭動畫、說明、遊玩、過關與失敗；加上操作、鏡頭、道具與畫面資訊。
 import { createEngine, coarse, small } from './engine.js';
-import { World, ROOM, sceneOf } from './world.js';
+import { World, ROOM, sceneOf, REAL  } from './world.js';
 import { Player } from './player.js';
 import { Brain } from './brain.js';
 import { Story } from './story.js';
@@ -49,13 +49,13 @@ async function boot(){
   const begin=async()=>{if(busy)return;busy=true;story.stopReal();paused=false;try{await waitBar(newRound(begin.o));}catch(e){console.error(e);busy=false;toast(tr('net'),5);return home();}busy=false;setPhase('play');fx.flash.value=1;fx.dream.value=.55;snd.music('dream');toast(tr('find'),5);};
   // a small bar while a room is still on its way; nothing shows if it is ready at once
   const waitBar=async(p,f)=>{const tick=()=>{$('#wait').classList.add('on');text('#waitt',tr('fetch'));$('#wait i').style.transform=`scaleX(${f?f():.9})`;};const h=setTimeout(()=>{tick();iv=setInterval(tick,120);},260);let iv=0;try{return await p;}finally{clearTimeout(h);clearInterval(iv);$('#wait').classList.remove('on');}};
-  // the look of the next round; if the bedroom can't be fetched, play in the living room
-  const pick=async()=>{let s=nextStyle();if(sceneOf(s.l)==='bed')try{await waitBar(E.loadScene('bed'),E.bedLoad);}catch{do s=nextStyle();while(sceneOf(s.l)==='bed');}return s;};
-  const intro=async()=>{if(busy)return;busy=true;drawn=begin.o?null:await pick();const L=begin.o?.layout||drawn?.l;await waitBar(story.reality(sceneOf(L)==='bed'?'G':'A'));story.start('intro');if(drawn)E.preload(drawn);busy=false;fx.dream.value=0;fx.flash.value=0;setPhase('intro');snd.music('home');}; const over=()=>{story.stopReal();if(knows)begin();else toHelp();}, skip=()=>{if(phase==='intro'&&!busy)over();};
+  // the look of the next round; if another room can't be fetched, play in the living room
+  const pick=async()=>{let s=nextStyle();const id=sceneOf(s.l);if(id!=='living')try{await waitBar(E.loadScene(id),()=>E.farLoad(id));}catch{do s=nextStyle();while(sceneOf(s.l)!=='living');}return s;};
+  const intro=async()=>{if(busy)return;busy=true;drawn=begin.o?null:await pick();const L=begin.o?.layout||drawn?.l;await waitBar(story.reality(REAL[sceneOf(L)]));story.start('intro');if(drawn)E.preload(drawn);busy=false;fx.dream.value=0;fx.flash.value=0;setPhase('intro');snd.music('home');}; const over=()=>{story.stopReal();if(knows)begin();else toHelp();}, skip=()=>{if(phase==='intro'&&!busy)over();};
   let after=null, knows=false;try{knows=localStorage.getItem('hooman-help')==='1';}catch{} // the help comes up by itself only once; the ? button always opens it
   const toHelp=(from)=>{after=from||'begin';knows=true;try{localStorage.setItem('hooman-help','1');}catch{}show('#hBack',from==='home');setPhase('help');};
   const home=async()=>{if(busy)return;busy=true;story.stopReal();paused=false;homeW.gen(38,'A');homeW.lamps=[.95,.8,.75];E.world=homeW;await E.setWorld(homeW);for(const i of homeW.items)i.mesh.visible=true;const[x,z]=homeW.rug;cat.w=homeW;cat.p=girl;cat.manual=null;cat.start(homeW,girl);girl.world=homeW;girl.place(x+(E.W<E.H?.16:.30),z+.50,PI+.5);cat.free=false;cat.root.x=x-.06;cat.root.z=z-.02;cat.root.yaw=.22;cat.calm('sit');cat.dur=1e9;cat.snap();cat.dur=1e9;fx.dream.value=.35;fx.fade.value=0;fx.flash.value=0;busy=false;setPhase('home');snd.music('home');};
-  const finish=async k=>{if(busy)return;busy=true;fx.warp.value=fx.blur.value=0;fx.fade.value=k==='fail'?1:0;fx.flash.value=k==='win'?1:0;snd.music('');snd.far(0,0);snd.ticking(0,0);if(k==='win'){await story.reality(world.scene==='bed'?'G':'A');story.start('win');snd.music('home');}else{for(const m of E.loose.children)m.visible=true;
+  const finish=async k=>{if(busy)return;busy=true;fx.warp.value=fx.blur.value=0;fx.fade.value=k==='fail'?1:0;fx.flash.value=k==='win'?1:0;snd.music('');snd.far(0,0);snd.ticking(0,0);if(k==='win'){await story.reality(REAL[world.scene]);story.start('win');snd.music('home');}else{for(const m of E.loose.children)m.visible=true;
     // clear the stage: nothing between the camera and the two of them
     const[fx0,fz0]=world.rug,near=o=>hypot(o.x-fx0,o.z-fz0-.55)<1.25;if(world.props.some(near)){world.props=world.props.filter(o=>!near(o));await E.setWorld(world);}for(const o of[...world.balls,...world.items,world.clock])if(near(o))o.mesh.visible=false;story.world=world;story.start('fail');}busy=false;ended=false;result=k;setPhase('end');fx.dream.value=k==='win'?0:.35;}; let ended=false,result='';
   const endText=()=>{const w=result==='win';$('#end').dataset.r=result;text('#eT',tr(w?'win':'lose'));text('#eS',w?tr('winS')(floor(time/60),floor(time%60)):tr('loseS'));}, endCard=()=>{ended=true;endText();show('#end',true);$('#eA').focus({preventScroll:true});};
@@ -63,7 +63,7 @@ async function boot(){
   $('.mute').addEventListener('click',e=>{snd.init();snd.mute(!snd.muted);e.currentTarget.setAttribute('aria-pressed',String(!snd.muted));if(!snd.muted)snd.play('ui');});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(phase==='play')pause(true);else snd.suspend(true);}else if(!paused)snd.suspend(false);});
   /* ---- things she can use ---- */
-  const label=()=>{if(!target)return;const s=tr('act')[target.k==='remote'&&world.scene==='bed'?'projector':target.k];act.setAttribute('aria-label',s);act.title=s;$('#bAct use').setAttribute('href','#i-'+target.k);};
+  const label=()=>{if(!target)return;const s=tr('act')[target.k==='remote'?{living:'remote',bed:'projector',study:'computer'}[world.scene]:target.k];act.setAttribute('aria-label',s);act.title=s;$('#bAct use').setAttribute('href','#i-'+target.k);};
   const findTarget=()=>{if(girl.clq||girl.air)return null;const r=girl.root,y=girl.y;let b=null,bd=9;const low=girl.crawling?.03:0,tryIt=(k,o,R,dy=.10)=>{R+=low;const d=hypot(o.x-r.x,o.z-r.z);if(d>R||abs(o.y-y)>dy)return;const f=abs(wrap(atan2(o.x-r.x,o.z-r.z)-r.yaw));if(k==='ball'&&f>1.5)return;const s=d+(f>1.6?.08:0)-(k==='clock'?.2:0);if(s<bd){bd=s;b={k,o};}};
     for(const o of world.balls)tryIt('ball',{x:o.x,z:o.z,y:y,b:o},o.r+.085,1);if(b&&y>.06)b=null;for(const i of world.items){if(i.k==='light'){tryIt('light',i,.15);continue;}if(i.taken||(i.k==='robot'&&i.run>0)||(i.k==='remote'&&(st.tv>0||st.tvc>0))||(i.k==='phone'&&(st.ring>0||st.ringc>0)))continue;tryIt(i.k,i,i.k==='laser'?.12:.14);}tryIt('clock',world.clock,.15,.13);return b;};
   const useStart=()=>{const t=target;if(!t||girl.act||st.after)return;const r=girl.root,o=t.o,face=()=>{r.yaw=girl.dirYaw=atan2(o.x-r.x,o.z-r.z);};
@@ -72,7 +72,7 @@ async function boot(){
     if(t.k==='laser'){girl.play('press',.8);st.after=[.36,()=>{t.o.taken=true;t.o.mesh.visible=false;st.laser=t.o;st.on=true;girl.carry=t.o;snd.play('pick');show('#bLaser',true);press.laser();press.laser();toast(tr(aim.m||!coarse&&!navigator.maxTouchPoints?'laserM':'laserT'),4.5);}];return;}
     if(t.k==='clock'){girl.play('alarm',1.1);st.after=[.42,()=>{st.won=.001;cat.free=false;snd.ringAlarm(3.4);snd.ticking(0,0);}];return;}
     if(t.k==='robot'){const dir=orb.yaw+PI;girl.play('press',.9);st.after=[.40,()=>{o.yaw=dir;o.run=15;o.step=0;snd.play('wind');cat.lure('robot',{o,x:o.x,z:o.z});}];return;}
-    if(t.k==='light'){r.yaw=girl.dirYaw=o.yaw+PI;girl.play('press',.9);st.after=[.34,()=>{const on=world.toggleLamp();E.lamps(world.lamps);snd.play('click');o.part.rock.rotation.x=on?.14:-.14;cat.lure('light',world.scene==='bed'?{x:.55,y:2.2,z:2.95}:{x:.2,y:2.4,z:3.75});}];return;}
+    if(t.k==='light'){r.yaw=girl.dirYaw=o.yaw+PI;girl.play('press',.9);st.after=[.34,()=>{const on=world.toggleLamp();E.lamps(world.lamps);snd.play('click');o.part.rock.rotation.x=on?.14:-.14;cat.lure('light',world.scene!=='living'?{x:.55,y:2.2,z:2.95}:{x:.2,y:2.4,z:3.75});}];return;}
     girl.play('press',.9);st.after=[.40,()=>{snd.play('click');if(t.k==='remote'){st.tv=17;cat.dull={};cat.lure('tv',{x:world.tv.sx,z:world.tv.sz});}else{st.ring=11;st.rt=0;const p=world.phone;cat.lure('phone',{x:p.x,y:p.y,z:p.z});}}];};
   /* ---- a frame of play ---- */
   const step=dt=>{ time+=dt;const w=world,r=girl.root,k=inp.keys; let ix=inp.x+(k.has('KeyD')||k.has('ArrowRight')?1:0)-(k.has('KeyA')||k.has('ArrowLeft')?1:0),iy=inp.y+(k.has('KeyW')||k.has('ArrowUp')?1:0)-(k.has('KeyS')||k.has('ArrowDown')?1:0);const l=hypot(ix,iy);if(l>1){ix/=l;iy/=l;} if(st.won||st.lost)ix=iy=0; const Y=orb.yaw,mx=-sin(Y)*iy+cos(Y)*ix,mz=-cos(Y)*iy-sin(Y)*ix; girl.mx=mx;girl.mz=mz;
