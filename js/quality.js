@@ -1,8 +1,9 @@
 // 自動畫質：依實測的每格時間調整，變慢就降、順了會再升回來。純邏輯，不碰畫面，方便單獨測試。
-// one row per step, best first: picture sharpness (on a computer: share of the full sharpness), edge smoothing, share of the fur, shadows drawn every nth frame, portrait every nth frame
-export const PHONE=[[1.8,4,1,1,3],[1.5,4,1,2,4],[1.5,2,.75,2,4],[1.35,2,.6,2,6],[1.2,2,.42,2,6],[1,2,.32,2,6],[.8,2,.24,2,8]];
+// one row per step, best first: picture sharpness (on a computer: share of the full sharpness), edge smoothing, share of the fur, shadows drawn every nth frame, portrait every nth frame, 1 = a calm 30 pictures a second.
+// a phone keeps its sharpness all the way to step 4: fur, shadows and edges give way first, then the pace. A steady 30 is easier on the eye than an uneven 45
+export const PHONE=[[1.8,4,1,1,3,0],[1.5,4,1,2,4,0],[1.5,2,.7,2,5,0],[1.5,2,.45,2,6,0],[1.5,2,.6,2,3,1],[1.2,2,.42,2,4,1],[.9,2,.3,2,6,1]];
 export const DESK=Array.from({length:8},(_,l)=>[Math.pow(.86,l),l>3?0:l>1?2:4,Math.max(.24,Math.pow(.8,l)),1,l>3?6:3]);
-// on a phone the picture stays sharp down to step 4; the last two are only for phones that would otherwise stutter badly.
+// the last two steps are only for phones that cannot even hold 30.
 // top: the best step it may use. An iPhone stays at 1: the step above costs much more and is hardly visible there
 export function pilot({phone,top=0,saved=NaN,set}){
   const max=phone?6:7,sharp=phone?4:7; let lvl=Math.max(top,phone?1:0),skip=20,win=[],hist=[],good=0,need=10,trial=false,rest=0,nap=120,mode='';
@@ -12,13 +13,13 @@ export function pilot({phone,top=0,saved=NaN,set}){
     frame(ms,film){ if(ms>400)return; const k=film?'film':'play';if(k!==mode){mode=k;skip=Math.max(skip,12);win=[];hist=[];good=0;need=10;trial=false;}
       if(skip>0){skip--;return;} win.push(ms);if(win.length<30)return; win.sort((a,b)=>a-b);const m=win.slice(3,27).reduce((a,b)=>a+b)/24,late=win.filter(v=>v>24).length;win=[];
       // smooth means hardly a late picture; a few late ones in every half second are felt as stutter even if most are on time
-      const slow=film?m>36:lvl>=sharp&&phone?m>38:late>5;
-      if(trial){trial=false;if(slow||late>2){need=Math.min(320,need*2.5);hist=[];go(lvl+1);return;}}
+      const calm=phone&&lvl>=sharp,slow=film?m>36:calm?m>38:late>5;
+      if(trial){trial=false;if(slow||late>(calm?30:2)){need=Math.min(320,need*2.5);hist=[];go(lvl+1);return;}}
       const back=()=>{rest=nap;nap*=3;const n=hist[0][0];hist=[];go(n);};
-      if(!slow&&late>5&&hist.length>2&&m>hist[0][1]*.95){back();return;}
-      if(!slow){if(late<=5)hist=[];if(late<=1&&lvl>top&&++good>=need){trial=true;go(lvl-1);}else if(late>2)good=0;return;}
+      if(!phone&&!slow&&late>5&&hist.length>2&&m>hist[0][1]*.95){back();return;}
+      if(!slow){if(late<=5||calm)hist=[];const easy=calm?m<=35:late<=1;if(easy&&lvl>top&&++good>=(calm?need*.6:need)){trial=true;go(lvl-1);}else if(!easy)good=0;return;}
       good=0;if(rest>0){rest--;return;}if(lvl>=max)return;
       // a screen shows whole steps of time, so one step down may seem to bring nothing: judge after three.
       // if those bring nothing either (a screen held at 30, or a slow processor) they are taken back, and it is left alone for a while
-      hist.push([lvl,m]);const h=hist.at(-4);if(h&&m>h[1]*.95){hist=[h];back();return;}go(lvl+1);}};
+      hist.push([lvl,m]);const h=hist.at(-4);if(!phone&&h&&m>h[1]*.95){hist=[h];back();return;}go(lvl+1);}};
 }
