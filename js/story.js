@@ -42,7 +42,9 @@ export class Story{
     g.time+=dt;g.t+=dt;g.root.x=g.root.z=g.root.yaw=g.root.y=0;g.y=g.yo=g.gy=0;g.gf=()=>0;g.climbing=0;g.clq=null;g.fg=0;g.sf=null;g.fly=0;g.vr.set(0,0,0);g.st='lie';g.om=14;g.solve(dt);g.hair.set(-.03,-.42+.01*br,.12);g.eye.z=0;g.sway.multiplyScalar(0);
     const y=V(0,1,0),z=V(1,0,0),x=V(0,0,-1);X.uXf.value.makeBasis(x.multiplyScalar(k),y.multiplyScalar(k),z.multiplyScalar(k)).setPosition(B.hip[0],B.hip[1]-py*u,B.hip[2]);X.uXs.value=k;
     const w=this.world.tv,U=this.E.U;U.uTv.value.set(w.x+w.nx*.04,w.y,w.z+w.nz*.04,.22);U.uTvN.value.set(w.nx,0,w.nz);}
-  own(dt,t){return{living:()=>this.sofa(dt,t),bed:()=>this.bed(dt,t),study:()=>this.desk(dt,t)}[this.world.scene]();}
+  own(dt,t){({living:()=>this.sofa(dt,t),bed:()=>this.bed(dt,t),study:()=>this.desk(dt,t)})[this.world.scene]();if(this.kind==='win')this.awake();}
+  // the dream is over: same pose, but the owner's eyes are open (with a blink now and then)
+  awake(){const g=this.girl,[x,y]={living:[0,0],bed:[0,-.35],study:[0,0]}[this.world.scene];g.eye.set(x,y,1-sin(min(1,max(0,g.blink))*PI),0);}
   catSofa(face,f){const c=this.cat,O=LIE[this.world.scene],[cx,cz]=O.cat,st=O===DESK;c.manual=dt=>{c.root.x=cx;c.root.z=cz;c.root.yaw=PI/2;c.root.y=0;c.base=O.base;c.tailMin=0;c.state='brain';c.eyeH=2;c.pose('loaf');const T=c.T;T[SP+6]-=.10;T[SP+9]-=.12;T[SP+11]-=.10;T[HD]=.05;T[HD+1]+=.10;T[HD+2]+=.12;T[HD+4]-=.10;T[HD+5]=0;T[TL+7]=.05;c.look.w=0;f?.(T,dt);if(st){T[HD+1]-=.12;T[HD+3]+=.05;for(const i of[6,11,16])T[SP+i]-=.10;T[FC+F.es]+=.15;T[FC+F.ef]-=.08;c.om=13;}else c.om=8;c.solve(dt,0,1.7,1.15);};}
   shift(...a){if(this.world.scene==='study')for(const p of a)[DESK.cat[0]-BED.cat[0],DESK.base-BED.base,DESK.cat[1]-BED.cat[1]].forEach((d,i)=>p[i]+=d);}
   reality(L=this.L||'A'){this.L=L;this.world.bare(L);this.world.lamps={A:[1,1,.45],G:[.95,.40,.95],J:[.95,.80,.95]}[L];this.E.world=this.world;this.E.nearK=L==='J'?.05:1;this.E.work=L==='J';this.E.XF.uXs.value=7.1;return this.E.setWorld(this.world);}
