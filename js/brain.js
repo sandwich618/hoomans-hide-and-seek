@@ -36,16 +36,15 @@ export class Brain extends Cat{
   thud(d,soft,low){const p=this.p,q=this.mode==='calm'&&(this.sub==='sleep'||this.sub==='nip'),v=(.06+1.5*max(0,d-.16)/.78)*(soft?.55:1)*(low?.7:1);this.heard=min(1,this.heard+v/(q?1.4:1));if(this.heard>=.995){this.heard=.9;this.noiseAt(p.vr.x,p.vr.z);}return min(1.6,v);}
   noise(v){this.heard=min(.98,this.heard+v);}
   noiseAt(x,z){if(this.mode==='search'){this.lp=[x,z];this.sp0=[x,z];this.sT=0;this.lost=min(this.lost,1);return;}if(this.alert||this.mode==='lure')return;if(this.mode==='heed'){this.hp=[x,z];this.hy=this.p.vr.y;this.at=0;return;}this.hp=[x,z];this.hy=this.p.vr.y;this.at=0;this.set('heed');this.ev.push('heard');}
-  // a box or a ball that moves by itself: the moment it sees that, it wants to know why. it stares, then goes round to see what is behind it.
-  // things it set rolling itself do not count
-  oddly(dt){const w=this.w,r=this.root,m=this.mode;if(!(m==='calm'&&this.sub!=='sleep'&&this.sub!=='nip'||m==='search'||m==='heed')||(this.cool>0&&m==='calm')){this.odd=0;return;}
-    const h=this.headPos,yaw=r.yaw+this.look.yaw+(this.cur[HD+4]||0);let o=null,bd=3.5;for(const q of[...w.movs,...w.balls]){if(!(q.go>0)&&!(q.by==='girl'&&hypot(q.vx||0,q.vz||0)>.05))continue;const x=q.x-h.x,z=q.z-h.z,d=hypot(x,z);if(d<bd&&abs(wrap(atan2(x,z)-yaw))<1.35&&w.ray(h,{x,y:q.y+(q.col?q.h:q.r)+.015-h.y,z},-.004,true)>=.985){o=q;bd=d;}}
-    this.odd=o?(this.odd||0)+dt:max(0,(this.odd||0)-dt);if(this.odd<.12||!o)return;
+  // a box or a ball that keeps moving by itself: at first it only looks over, and if the thing goes on moving it comes to see what is behind it.
+  // a short push now and then is forgotten again; things it set rolling itself do not count
+  oddly(dt){const w=this.w,r=this.root,m=this.mode;if(!(m==='calm'&&this.sub!=='sleep'&&this.sub!=='nip'||m==='search')||(this.cool>0&&m==='calm')){this.odd=0;return;}
+    const h=this.headPos,yaw=r.yaw+this.look.yaw+(this.cur[HD+4]||0);let o=null,bd=3.3;for(const q of[...w.movs,...w.balls]){if(!(q.go>0)&&!(q.by==='girl'&&hypot(q.vx||0,q.vz||0)>.05))continue;const x=q.x-h.x,z=q.z-h.z,d=hypot(x,z);if(d<bd&&abs(wrap(atan2(x,z)-yaw))<1.35&&w.ray(h,{x,y:q.y+(q.col?q.h:q.r)+.015-h.y,z},-.004,true)>=.985){o=q;bd=d;}}
+    const was=this.odd||0;this.odd=cl(was+dt*(o?mix(.36,.15,cl((bd-.8)/2.3)):-.34),0,1);if(!o)return;
+    if(this.odd>.5&&m==='calm'){this.poi=[o.x,.08,o.z];this.poiT=1;if(this.sub==='sit'||this.sub==='top')this.yawGoal=atan2(o.x-r.x,o.z-r.z);if(was<=.5)this.ev.push('odd');}
+    if(this.odd<1)return;this.odd=0;
     const d=hypot(o.x-r.x,o.z-r.z)||1,e=(o.col?hypot(o.col.hx,o.col.hz):o.r)+.26;let x=o.x+(o.x-r.x)/d*e,z=o.z+(o.z-r.z)/d*e;if(!w.near(w.nav,x,z,.2)){x=o.x;z=o.z;}
-    // already on its way there: it keeps after the thing
-    if(m==='heed'){if(this.at||hypot(x-this.hp[0],z-this.hp[1])>.12){if(this.at)this.mt=1;this.at=0;this.hp=[x,z];this.hy=0;}return;}
-    if(m==='search'&&this.sp0&&hypot(x-this.sp0[0],z-this.sp0[1])<.25){this.lost=min(this.lost,1);return;}
-    this.noiseAt(x,z);this.hy=0;this.ev.push('odd');}
+    this.noiseAt(x,z);this.hy=0;}
   // where to look next: round the back of things, close to where she was last seen and the way she was going
   nook(){const w=this.w,G=w.nav,M=w.main,[lx,lz]=this.lp||[this.root.x,this.root.z],D=this.ld||[0,0],gx=lx+D[0],gz=lz+D[1],h=this.headPos,V=this.sv||=[];let b=null,bs=1e9;
     for(let t=0,n=0;t<160&&n<45;t++){const a=this.R()*TAU,q=1.35*sqrt(this.R()),i=Math.round((lx+cos(a)*q-G.x0)/G.s),j=Math.round((lz+sin(a)*q-G.z0)/G.s);if(i<0||j<0||i>=G.nx||j>=G.nz||M.d[j*G.nx+i]<0)continue;const x=G.x0+i*G.s,z=G.z0+j*G.s;if(V.some(v=>hypot(v[0]-x,v[1]-z)<.45))continue;n++;
