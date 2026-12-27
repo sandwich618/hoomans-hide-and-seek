@@ -144,7 +144,13 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 .ready #load{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){button,#load,#bar,#toast{transition:none}#bAct,#bang{animation:none!important}}
 </style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/"}}</script>
+<script>
+/* phones keep old pages for a long time: on the public site, ask which build is the newest and move to it, but never in the middle of a game */
+{const BUILD='92db498b';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
+  try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==BUILD&&sessionStorage.getItem('hooman-build')!==v&&!/^(intro|play|end)/.test(document.body?.dataset.phase||'')){sessionStorage.setItem('hooman-build',v);location.replace(location.pathname+'?v='+v);}}catch{}busy=false;};
+  ask();addEventListener('visibilitychange',ask);addEventListener('pageshow',e=>{if(e.persisted)ask();});}
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=92db498b","./js/brain.js":"./js/brain.js?v=92db498b","./js/bubbles.js":"./js/bubbles.js?v=92db498b","./js/catanim.js":"./js/catanim.js?v=92db498b","./js/catmodel.js":"./js/catmodel.js?v=92db498b","./js/engine.js":"./js/engine.js?v=92db498b","./js/game.js":"./js/game.js?v=92db498b","./js/girl.js":"./js/girl.js?v=92db498b","./js/player.js":"./js/player.js?v=92db498b","./js/props.js":"./js/props.js?v=92db498b","./js/quality.js":"./js/quality.js?v=92db498b","./js/shaders.js":"./js/shaders.js?v=92db498b","./js/story.js":"./js/story.js?v=92db498b","./js/style.js":"./js/style.js?v=92db498b","./js/text.js":"./js/text.js?v=92db498b","./js/world.js":"./js/world.js?v=92db498b"}}</script>
 <script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('t')</script>
 </head>
 <body data-phase="load">
@@ -223,6 +229,6 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 <nav id="bar3"><button class="o en" id="bLang" data-l="lang">EN</button><button class="o mute" aria-pressed="true" data-l="sound"><svg class="i on"><use href="#i-son"/></svg><svg class="i off"><use href="#i-soff"/></svg></button><button class="o" id="bFull" data-l="fscr" hidden><svg class="i on"><use href="#i-full"/></svg><svg class="i off"><use href="#i-unfull"/></svg></button><button class="o" id="bPause" data-l="paused"><svg class="i"><use href="#i-pause"/></svg></button></nav>
 <div id="wait" role="status"><b id="waitt" style="font-weight:400"></b><span><i></i></span></div>
 <div id="load"><img src="img/title.webp" width="1000" height="795" alt=""><div id="track"><div id="bar"></div></div><p id="loadt" role="status"></p></div>
-<script type="module" src="js/game.js"></script>
+<script type="module" src="js/game.js?v=92db498b"></script>
 </body>
 </html>
