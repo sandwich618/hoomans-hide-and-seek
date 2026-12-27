@@ -155,9 +155,10 @@ void main(){ if(uHole>.5){ vec3 c=cameraPosition; if(((c.z<uBox0.z&&vP.z<uBox0.z
   if(N.y>.7&&vP.y<.05){ float n1=texture(uFab,vP.xz*9.).r-.69,n2=texture(uFab,vP.zx*23.+.3).r-.69,near=1.-smoothstep(.5,1.6,distance(cameraPosition,vP)); alb*=1.+near*(uRough>.9?(n1*.5+n2*1.0):(texture(uFab,vec2(vP.x*2.2,vP.z*26.)).r-.69)*.9); } // close-up fibre and grain
   vec3 li=texture(uLmI,vL).rgb; li*=li*uLmS.x; vec3 lj=texture(uLmJ,vL).rgb; lj=lj*lj+2e-4; li*=uFill*dot(lj,uLW)/(lj.r+lj.g+lj.b); // share of each lamp in the bounced light
   vec3 ld=vec3(texture(uLmD,vL).rg,texture(uLmW,vL).r); ld*=ld*uLmS.y*uLW*uKd;
-  float ao=1.; if(vP.y<1.2) for(int i=0;i<14;i++){vec3 d=uOcc[i].xyz-vP;float d2=dot(d,d),r=uOcc[i].w;ao*=1.-.88*clamp(max(dot(N,d)/sqrt(d2)*.9+.1,0.)*r*r/d2,0.,1.);}
+  bool head=uKind>4.5; if(head){ li=mix(vec3(.125,.10,.075),vec3(.17,.145,.115),N.y*.5+.5)*(.40+.55*dot(uLW,vec3(.40,.28,.32)))*mix(1.5,.7,vL.x); for(int k=0;k<3;k++){vec3 L=uLP[k]-vP;float d2=dot(L,L);ld[k]=uLW[k]*uKd[k]*1.15/(d2+.45)*clamp((dot(N,L)/sqrt(d2)+.55)/1.55,0.,1.)*(1.-vL.x);} ld.y+=vL.x*uLW.y*uKd.y*mix(5.,2.6,vL.y); }
+  float ao=1.; if(vP.y<1.2&&!head) for(int i=0;i<14;i++){vec3 d=uOcc[i].xyz-vP;float d2=dot(d,d),r=uOcc[i].w;ao*=1.-.88*clamp(max(dot(N,d)/sqrt(d2)*.9+.1,0.)*r*r/d2,0.,1.);}
   if(N.y>.7&&vP.y<.05)ao*=texture(uAO,(vP.xz-uBox0.xz)/(uBox1.xz-uBox0.xz)).r;
-  vec3 sh=vec3(1.); float lt=.008+.03*(ld.x+ld.y+ld.z); for(int k=0;k<3;k++)if(ld[k]>lt)sh[k]=mix(1.,min(catShadow(k,vP,.006,.10,.045),cubeSoft(k,vP,.012)),smoothstep(lt,lt*2.,ld[k]));
+  vec3 sh=vec3(1.); float lt=.008+.03*(ld.x+ld.y+ld.z); for(int k=0;k<3;k++)if(ld[k]>lt)sh[k]=mix(1.,min(catShadow(k,vP,.006,.10,.045),head?1.:cubeSoft(k,vP,.012)),smoothstep(lt,lt*2.,ld[k]));
   float dk=(dot(ld,sh)+.015)/(ld.x+ld.y+ld.z+.015); li*=mix(.50,1.,dk); // the lamps also fill the room by bouncing, so a shadow dims that share too
   vec3 E=uWarm*(li*ao+dot(ld,sh)*mix(1.,ao,.35))+tvLight(vP,N)*ao; E=E*1.75/(1.+dot(E,vec3(.33))*1.15); vec3 c=alb*E;
   if(uKind>.5&&uKind<1.5){ c=tx*uTint*.16+c*.05; }                       // night window
@@ -165,7 +166,7 @@ void main(){ if(uHole>.5){ vec3 c=cameraPosition; if(((c.z<uBox0.z&&vP.z<uBox0.z
     k=mix(k,vec3(.85,.70,.42),smoothstep(-.42,-.50,q.y+.03*sin(q.x*9.)));
     for(int i=0;i<5;i++){ float f=float(i),dir=mod(f,2.)<.5?1.:-1.,sp=.16+.07*f; vec2 c=vec2((fract(f*.37+uTime*sp*.45)*2.8-1.4)*dir,.30-.17*f+.05*sin(uTime*1.7+f*2.)); vec2 g=(q-c)*vec2(dir,1.); float w=.02*sin(uTime*9.+f)*smoothstep(.05,-.2,g.x); g.y+=w; float bd=length(g/vec2(.13,.065)),tl=max(abs(g.y)-(-g.x-.10)*.75,max(-g.x-.21,g.x+.10)); vec3 col=i==0?vec3(1.,.42,.10):i==1?vec3(1.,.78,.16):i==2?vec3(.95,.30,.34):i==3?vec3(.98,.95,.85):vec3(1.,.55,.2); float in1=max(1.-smoothstep(.95,1.03,bd),1.-smoothstep(-.004,.006,tl)); col*=1.-.35*step(.5,fract(g.x*9.+.2)); k=mix(k,col,in1); k=mix(k,vec3(.02),1.-smoothstep(.010,.014,length(g-vec2(.075,.012)))); }
     c=k*k*1.5*min(1.,uTv.w)+c*.3; }
-  if(uKind>3.5)c=pow(texture(uTex,vU).rgb,vec3(1.15))*.62+c*.10; // the computer at work
+  if(uKind>3.5&&uKind<4.5)c=pow(texture(uTex,vU).rgb,vec3(1.15))*.62+c*.10; // the computer at work
   c+=uGlow*tx;
   // light dot spill
   vec3 dd=uDot.xyz-vP; c+=alb*vec3(1.,.42,.26)*uDot.w*.0075/(dot(dd,dd)+.006)*max(0.,N.y*.7+.3);
