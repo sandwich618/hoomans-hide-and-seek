@@ -48,7 +48,7 @@ body:not([data-phase=play]) #bPause{display:none}
 @media (min-aspect-ratio:1001/1000) and (min-height:481px){#home .row,#home #tip{width:min(42vw,78vh,600px);margin-left:0;margin-right:0;padding:0;justify-content:center;text-align:center}}
 #hHelp{color:var(--sand)}
 #tip{color:var(--sand);font-size:16px;line-height:1.5;padding:0 4px;text-shadow:0 1px 8px #000a;margin-top:calc(-1*min(2vh,18px))}
-@media(max-aspect-ratio:1/1){#home{justify-content:flex-start;gap:14px;align-items:center;padding-left:calc(24px + var(--l));padding-top:calc(90px + var(--t));padding-bottom:calc(16px + var(--b));padding-bottom:calc(max(16px,23.5dvh - 124px) + var(--b));background:linear-gradient(#120c0ab8,transparent 44%,transparent 70%,#120c0acc 94%)}#home h1 img{width:min(74vw,40vh);width:min(74vw,35dvh)}#home .row{margin-top:auto;padding:0}#home .big{--s:62px;font-size:27px;padding:0 42px}#home .big.o{font-size:31px;padding:0}#tip{margin:0}}
+@media(max-aspect-ratio:1/1){#home{justify-content:flex-start;gap:14px;align-items:center;padding-left:calc(24px + var(--l));padding-top:calc(90px + var(--t));padding-bottom:calc(16px + var(--b));padding-bottom:calc(max(16px,23.5dvh - 124px) + var(--b));background:linear-gradient(#120c0ab8,transparent 44%,transparent 70%,#120c0acc 94%)}#home h1 img{width:min(74vw,40vh);width:min(74vw,35dvh)}#home .row{margin-top:auto;padding:0}#home .big{--s:62px;font-size:27px;padding:0 42px}#home .big.o{font-size:31px;padding:0}#home #tip{margin:0;text-align:center;text-wrap:balance}}
 /* help */
 #help{position:fixed;inset:0;background:#17120ff0;overflow:auto;touch-action:pan-y;display:grid;padding:calc(20px + var(--t)) calc(20px + var(--r)) calc(20px + var(--b)) calc(20px + var(--l))}
 #help>div{margin:auto;width:min(940px,100%);display:grid;gap:26px;justify-items:center}
@@ -146,11 +146,11 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 </style>
 <script>
 /* phones keep old pages for a long time: on the public site, ask which build is the newest and move to it, but never in the middle of a game */
-{const BUILD='92db498b';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
+{const BUILD='bbcc5c6a';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
   try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==BUILD&&sessionStorage.getItem('hooman-build')!==v&&!/^(intro|play|end)/.test(document.body?.dataset.phase||'')){sessionStorage.setItem('hooman-build',v);location.replace(location.pathname+'?v='+v);}}catch{}busy=false;};
   ask();addEventListener('visibilitychange',ask);addEventListener('pageshow',e=>{if(e.persisted)ask();});}
 </script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=92db498b","./js/brain.js":"./js/brain.js?v=92db498b","./js/bubbles.js":"./js/bubbles.js?v=92db498b","./js/catanim.js":"./js/catanim.js?v=92db498b","./js/catmodel.js":"./js/catmodel.js?v=92db498b","./js/engine.js":"./js/engine.js?v=92db498b","./js/game.js":"./js/game.js?v=92db498b","./js/girl.js":"./js/girl.js?v=92db498b","./js/player.js":"./js/player.js?v=92db498b","./js/props.js":"./js/props.js?v=92db498b","./js/quality.js":"./js/quality.js?v=92db498b","./js/shaders.js":"./js/shaders.js?v=92db498b","./js/story.js":"./js/story.js?v=92db498b","./js/style.js":"./js/style.js?v=92db498b","./js/text.js":"./js/text.js?v=92db498b","./js/world.js":"./js/world.js?v=92db498b"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=bbcc5c6a","./js/brain.js":"./js/brain.js?v=bbcc5c6a","./js/bubbles.js":"./js/bubbles.js?v=bbcc5c6a","./js/catanim.js":"./js/catanim.js?v=bbcc5c6a","./js/catmodel.js":"./js/catmodel.js?v=bbcc5c6a","./js/engine.js":"./js/engine.js?v=bbcc5c6a","./js/game.js":"./js/game.js?v=bbcc5c6a","./js/girl.js":"./js/girl.js?v=bbcc5c6a","./js/player.js":"./js/player.js?v=bbcc5c6a","./js/props.js":"./js/props.js?v=bbcc5c6a","./js/quality.js":"./js/quality.js?v=bbcc5c6a","./js/shaders.js":"./js/shaders.js?v=bbcc5c6a","./js/story.js":"./js/story.js?v=bbcc5c6a","./js/style.js":"./js/style.js?v=bbcc5c6a","./js/text.js":"./js/text.js?v=bbcc5c6a","./js/world.js":"./js/world.js?v=bbcc5c6a"}}</script>
 <script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('t')</script>
 </head>
 <body data-phase="load">
@@ -229,6 +229,6 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 <nav id="bar3"><button class="o en" id="bLang" data-l="lang">EN</button><button class="o mute" aria-pressed="true" data-l="sound"><svg class="i on"><use href="#i-son"/></svg><svg class="i off"><use href="#i-soff"/></svg></button><button class="o" id="bFull" data-l="fscr" hidden><svg class="i on"><use href="#i-full"/></svg><svg class="i off"><use href="#i-unfull"/></svg></button><button class="o" id="bPause" data-l="paused"><svg class="i"><use href="#i-pause"/></svg></button></nav>
 <div id="wait" role="status"><b id="waitt" style="font-weight:400"></b><span><i></i></span></div>
 <div id="load"><img src="img/title.webp" width="1000" height="795" alt=""><div id="track"><div id="bar"></div></div><p id="loadt" role="status"></p></div>
-<script type="module" src="js/game.js?v=92db498b"></script>
+<script type="module" src="js/game.js?v=bbcc5c6a"></script>
 </body>
 </html>
