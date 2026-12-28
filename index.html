@@ -146,11 +146,11 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 </style>
 <script>
 /* phones keep old pages for a long time: on the public site, ask which build is the newest and move to it, but never in the middle of a game */
-{const BUILD='57200c6d';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
+{const BUILD='89973e30';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
   try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==BUILD&&sessionStorage.getItem('hooman-build')!==v&&!/^(intro|play|end)/.test(document.body?.dataset.phase||'')){sessionStorage.setItem('hooman-build',v);location.replace(location.pathname+'?v='+v+(/[?&]stat\b/.test(location.search)?'&stat':''));}}catch{}busy=false;};
   ask();addEventListener('visibilitychange',ask);addEventListener('pageshow',e=>{if(e.persisted)ask();});}
 </script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=57200c6d","./js/brain.js":"./js/brain.js?v=57200c6d","./js/bubbles.js":"./js/bubbles.js?v=57200c6d","./js/catanim.js":"./js/catanim.js?v=57200c6d","./js/catmodel.js":"./js/catmodel.js?v=57200c6d","./js/engine.js":"./js/engine.js?v=57200c6d","./js/game.js":"./js/game.js?v=57200c6d","./js/girl.js":"./js/girl.js?v=57200c6d","./js/player.js":"./js/player.js?v=57200c6d","./js/props.js":"./js/props.js?v=57200c6d","./js/quality.js":"./js/quality.js?v=57200c6d","./js/shaders.js":"./js/shaders.js?v=57200c6d","./js/story.js":"./js/story.js?v=57200c6d","./js/style.js":"./js/style.js?v=57200c6d","./js/text.js":"./js/text.js?v=57200c6d","./js/world.js":"./js/world.js?v=57200c6d"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=89973e30","./js/brain.js":"./js/brain.js?v=89973e30","./js/bubbles.js":"./js/bubbles.js?v=89973e30","./js/catanim.js":"./js/catanim.js?v=89973e30","./js/catmodel.js":"./js/catmodel.js?v=89973e30","./js/engine.js":"./js/engine.js?v=89973e30","./js/game.js":"./js/game.js?v=89973e30","./js/girl.js":"./js/girl.js?v=89973e30","./js/player.js":"./js/player.js?v=89973e30","./js/props.js":"./js/props.js?v=89973e30","./js/quality.js":"./js/quality.js?v=89973e30","./js/shaders.js":"./js/shaders.js?v=89973e30","./js/story.js":"./js/story.js?v=89973e30","./js/style.js":"./js/style.js?v=89973e30","./js/text.js":"./js/text.js?v=89973e30","./js/world.js":"./js/world.js?v=89973e30"}}</script>
 <script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('t')</script>
 </head>
 <body data-phase="load">
@@ -229,6 +229,6 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 <nav id="bar3"><button class="o en" id="bLang" data-l="lang">EN</button><button class="o mute" aria-pressed="true" data-l="sound"><svg class="i on"><use href="#i-son"/></svg><svg class="i off"><use href="#i-soff"/></svg></button><button class="o" id="bFull" data-l="fscr" hidden><svg class="i on"><use href="#i-full"/></svg><svg class="i off"><use href="#i-unfull"/></svg></button><button class="o" id="bPause" data-l="paused"><svg class="i"><use href="#i-pause"/></svg></button></nav>
 <div id="wait" role="status"><b id="waitt" style="font-weight:400"></b><span><i></i></span></div>
 <div id="load"><img src="img/title.webp" width="1000" height="795" alt=""><div id="track"><div id="bar"></div></div><p id="loadt" role="status"></p></div>
-<script type="module" src="js/game.js?v=57200c6d"></script>
+<script type="module" src="js/game.js?v=89973e30"></script>
 </body>
 </html>

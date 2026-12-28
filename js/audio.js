@@ -24,11 +24,14 @@ export class Sound{
     case'pounce':this.hiss(t,.26,.15,500,.7,{to:2600});break;case'paw':this.tone(95,t,.14,.24,{to:50});this.hiss(t,.08,.10,420,.9);break;case'swipe':this.hiss(t+.05,.16,.10,1400,.8,{to:500});break;case'forget':this.meow('mrr',.10);this.tone(520,t,.2,.05,{to:390,type:'triangle'});break;case'lure':this.meow('chirp',.15);break;
     case'caught':[0,.13,.26,.45].forEach((d,i)=>this.tone([440,415,392,311][i],t+d,i===3?.7:.16,.14,{type:'triangle'}));this.meow('mrr',.20);break;
     case'can':this.tone(1900,t,.03,.10,{type:'square',lp:4200});this.hiss(t+.03,.10,.26,2600,.9,{to:900});this.tone(230,t+.05,.12,.30,{to:640});this.hiss(t+.16,.34,.13,3400,1.4,{to:1500,a:.03});this.tone(1240,t+.44,.10,.05,{to:900,type:'triangle'});break;case'munch':for(const d of[0,.10,.21])this.hiss(t+d,.05,.09*v,620+random()*260,2.2);this.tone(150,t,.06,.05*v,{to:110});break;case'bubble':this.tone(620+random()*420,t,.055,.085*v,{to:1700});this.hiss(t+.02,.035,.05*v,5200,1.2);break;case'plop':this.tone(120,t,.16,.30,{to:55});this.hiss(t,.13,.20,520,.8);for(let i=0;i<6;i++)this.hiss(t+.05+i*.05,.05,.07,2600+random()*1600,1);break;case'rustle':for(let i=0;i<5;i++)this.hiss(t+i*.055+random()*.02,.05,.08*v,2400+random()*1800,1);break;
-    case'win':this.woodRun(t);break;case'warp':for(let i=0;i<7;i++)this.tone(300+i*90,t+i*.24,1.3,.05,{to:180+i*140,a:.3,out:this.mus});this.hiss(t,2.4,.05,400,.6,{to:3200,a:1.2});break;
+    case'win':this.woodRun(t);this.quiet=t+2.45;this.beat=0;break;case'lose':this.woodSigh(t);this.quiet=t+3.35;this.beat=0;break;case'warp':for(let i=0;i<7;i++)this.tone(300+i*90,t+i*.24,1.3,.05,{to:180+i*140,a:.3,out:this.mus});this.hiss(t,2.4,.05,400,.6,{to:3200,a:1.2});break;
     case'pop':this.tone(280,t,.16,.14,{to:760});break;case'yawn':this.tone(330,t,1.5,.08,{to:190,a:.45,type:'triangle',gl:1.5});this.hiss(t,1.4,.05,800,1.5,{to:380,a:.5});break;case'sigh':this.hiss(t,.95,.07,900,1.1,{to:260,a:.18});this.tone(210,t+.05,.8,.045,{to:140,a:.2,type:'triangle'});break;case'pick':this.tone(880,t,.07,.09,{type:'triangle'});this.tone(1320,t+.06,.16,.09,{type:'triangle'});break;} }
-  // mission done: wooden bars hopping up on tiptoe, two last knocks and a pleased cat. Ends in C, the key of the waltz that follows
-  woodRun(t){const bar=(n,d,v)=>{const f=440*pow(2,(n-69)/12);this.tone(f,t+d,.34,v,{a:.002});this.tone(f*3.93,t+d,.07,v*.35);this.hiss(t+d,.015,v*.35,2600,1.5);};
-    [[67,0],[64,.13],[67,.26],[72,.39],[71,.58],[72,.71],[76,.84],[79,1.03]].forEach(([n,d])=>bar(n,d,.20));for(const n of[60,72,76])bar(n,1.36,.11);bar(84,1.36,.15);bar(84,1.62,.13);this.meow('mrr',.13,1.75);}
+  // one wooden bar. n: note number, 60 = middle C
+  bar(n,t,v=.20){const f=440*pow(2,(n-69)/12),low=n<60;this.tone(f,t,low?.55:.34,low?v*1.25:v,{a:.002});this.tone(f*3.93,t,.07,v*.35);this.hiss(t,.015,v*.35,2600,1.5);}
+  // mission done: hopping up on tiptoe, two last knocks and a pleased cat. Ends in C, the key of the waltz that follows
+  woodRun(t){[[67,0],[64,.13],[67,.26],[72,.39],[71,.58],[72,.71],[76,.84],[79,1.03]].forEach(([n,d])=>this.bar(n,t+d));for(const n of[60,72,76])this.bar(n,t+1.36,.11);this.bar(84,t+1.36,.15);this.bar(84,t+1.62,.13);this.meow('mrr',.13,1.75);}
+  // caught: three sighs, each lower than the last, then a long shaky one
+  woodSigh(t){for(const[n,d]of[[67,0],[66,.50],[65,1]]){this.bar(n,t+d,.19);this.bar(n-9,t+d,.10);this.bar(n,t+d+.17,.09);}const roll=(n,d,l,v)=>{for(let q=0;q<l;q+=.062)this.bar(n,t+d+q,v*(1-.75*q/l));};roll(64,1.50,.95,.17);roll(55,1.53,.90,.09);this.bar(48,t+2.62,.18);this.bar(60,t+2.62,.10);}
   ringAlarm(d=2.2){const c=this.ctx;if(!c)return;const t=c.currentTime;for(let i=0;i<d/.055;i++){const q=t+i*.055;this.tone(i%2?2350:2080,q,.09,.13,{type:'square',lp:6000});this.tone(i%2?3900:3500,q,.07,.05);}}
   // telephone bell heard from where the phone stands
   ringPhone(){const c=this.ctx;if(!c)return;const t=c.currentTime;for(const s of[0,.55])for(let i=0;i<9;i++){this.tone(i%2?1180:1420,t+s+i*.045,.16,.16,{out:this.farG});this.tone(i%2?2360:2840,t+s+i*.045,.09,.05,{out:this.farG});}}
@@ -42,7 +45,8 @@ export class Sound{
   tick(){const c=this.ctx;if(!c)return;const t=c.currentTime,h=this.tk^=1;this.hiss(t,.028,.55,h?3400:2500,5,{out:this.tickG});this.tone(h?1900:1450,t,.022,.26,{type:'square',lp:4200,out:this.tickG});}
   purr(g){if(!this.ctx)return;const c=this.ctx,t=c.currentTime;this.glide(this.purrG.gain,g,t,.3);if(g>0&&!this.pu){const s=c.createBufferSource(),l=c.createBiquadFilter(),a=c.createGain(),o=c.createOscillator(),og=c.createGain();s.buffer=this.noiseB;s.loop=true;l.type='lowpass';l.frequency.value=260;a.gain.value=.5;o.type='sawtooth';o.frequency.value=25;og.gain.value=.5;o.connect(og).connect(a.gain);s.connect(l).connect(a).connect(this.purrG);s.start();o.start();this.pu=1;}}
   /* ---- music: a sleepy waltz at home, tiptoe pizzicato in the dream ---- */
-  music(m){this.mode=m;if(this.ctx)this.next=max(this.next,this.ctx.currentTime+.08);}
+  // the music waits until the sound of the ending is over (quiet), then starts from its first bar
+  music(m){this.mode=m;if(this.ctx)this.next=max(this.next,this.ctx.currentTime+.08,this.quiet||0);}
   pluck(f,t,v,d=.35){this.tone(f,t,d,v,{type:'triangle',out:this.mus,lp:2400});this.tone(f*2,t,d*.4,v*.25,{out:this.mus});}
   bell(f,t,v){this.tone(f,t,1.4,v,{out:this.mus});this.tone(f*2.76,t,.5,v*.22,{out:this.mus});this.tone(f*4,t,.35,v*.12,{out:this.mus});}
   tickMusic(){const c=this.ctx;if(!c||!this.mode)return;const N=n=>440*pow(2,(n-69)/12);if(this.next<c.currentTime-.3)this.next=c.currentTime+.05;while(this.next<c.currentTime+.25){const t=this.next,b=this.beat++;
