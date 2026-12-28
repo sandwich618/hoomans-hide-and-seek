@@ -146,11 +146,11 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 </style>
 <script>
 /* phones keep old pages for a long time: on the public site, ask which build is the newest and move to it, but never in the middle of a game */
-{const BUILD='ce1f01fb';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
-  try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==BUILD&&sessionStorage.getItem('hooman-build')!==v&&!/^(intro|play|end)/.test(document.body?.dataset.phase||'')){sessionStorage.setItem('hooman-build',v);location.replace(location.pathname+'?v='+v+(/[?&]stat\b/.test(location.search)?'&stat':''));}}catch{}busy=false;};
+{const BUILD='37dc4cc8';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
+  try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==BUILD&&sessionStorage.getItem('hooman-build')!==v&&!/^(intro|play|end)/.test(document.body?.dataset.phase||'')){sessionStorage.setItem('hooman-build',v);location.replace(location.pathname+'?v='+v+(/[?&]stat\b/.test(location.search)?'&stat':'')+(/[?&]bench\b/.test(location.search)?'&bench':'')+location.hash);}}catch{}busy=false;};
   ask();addEventListener('visibilitychange',ask);addEventListener('pageshow',e=>{if(e.persisted)ask();});}
 </script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=ce1f01fb","./js/brain.js":"./js/brain.js?v=ce1f01fb","./js/bubbles.js":"./js/bubbles.js?v=ce1f01fb","./js/catanim.js":"./js/catanim.js?v=ce1f01fb","./js/catmodel.js":"./js/catmodel.js?v=ce1f01fb","./js/engine.js":"./js/engine.js?v=ce1f01fb","./js/game.js":"./js/game.js?v=ce1f01fb","./js/girl.js":"./js/girl.js?v=ce1f01fb","./js/player.js":"./js/player.js?v=ce1f01fb","./js/props.js":"./js/props.js?v=ce1f01fb","./js/quality.js":"./js/quality.js?v=ce1f01fb","./js/shaders.js":"./js/shaders.js?v=ce1f01fb","./js/story.js":"./js/story.js?v=ce1f01fb","./js/style.js":"./js/style.js?v=ce1f01fb","./js/text.js":"./js/text.js?v=ce1f01fb","./js/world.js":"./js/world.js?v=ce1f01fb"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=37dc4cc8","./js/bench.js":"./js/bench.js?v=37dc4cc8","./js/brain.js":"./js/brain.js?v=37dc4cc8","./js/bubbles.js":"./js/bubbles.js?v=37dc4cc8","./js/catanim.js":"./js/catanim.js?v=37dc4cc8","./js/catmodel.js":"./js/catmodel.js?v=37dc4cc8","./js/engine.js":"./js/engine.js?v=37dc4cc8","./js/game.js":"./js/game.js?v=37dc4cc8","./js/girl.js":"./js/girl.js?v=37dc4cc8","./js/player.js":"./js/player.js?v=37dc4cc8","./js/props.js":"./js/props.js?v=37dc4cc8","./js/quality.js":"./js/quality.js?v=37dc4cc8","./js/shaders.js":"./js/shaders.js?v=37dc4cc8","./js/story.js":"./js/story.js?v=37dc4cc8","./js/style.js":"./js/style.js?v=37dc4cc8","./js/text.js":"./js/text.js?v=37dc4cc8","./js/world.js":"./js/world.js?v=37dc4cc8"}}</script>
 <script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('t')</script>
 </head>
 <body data-phase="load">
@@ -229,6 +229,6 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 <nav id="bar3"><button class="o en" id="bLang" data-l="lang">EN</button><button class="o mute" aria-pressed="true" data-l="sound"><svg class="i on"><use href="#i-son"/></svg><svg class="i off"><use href="#i-soff"/></svg></button><button class="o" id="bFull" data-l="fscr" hidden><svg class="i on"><use href="#i-full"/></svg><svg class="i off"><use href="#i-unfull"/></svg></button><button class="o" id="bPause" data-l="paused"><svg class="i"><use href="#i-pause"/></svg></button></nav>
 <div id="wait" role="status"><b id="waitt" style="font-weight:400"></b><span><i></i></span></div>
 <div id="load"><img src="img/title.webp" width="1000" height="795" alt=""><div id="track"><div id="bar"></div></div><p id="loadt" role="status"></p></div>
-<script type="module" src="js/game.js?v=ce1f01fb"></script>
+<script type="module" src="js/game.js?v=37dc4cc8"></script>
 </body>
 </html>

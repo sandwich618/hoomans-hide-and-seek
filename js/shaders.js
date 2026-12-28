@@ -217,3 +217,10 @@ void main(){ vec4 t=texture(tD,v); vec3 c=aces(max(t.rgb,0.)*2.3); vec3 bg=uBg*(
 
 /* ---- dark ground outside the walls, for when the camera backs out through one ---- */
 export const outFS=`precision highp float; in vec3 vP; out vec4 o; uniform vec3 uBox0,uBox1; void main(){ vec2 d=max(max(uBox0.xz-vP.xz,vP.xz-uBox1.xz),0.); float k=exp(-length(d)*2.6); o=vec4(vec3(.030,.017,.010)*k+vec3(.0022,.0016,.0014),1.); }`;
+
+/* ---- iPhone: first only the depth of the room and its things (with the holes cut), then the full picture without holes ----
+   its graphics chip skips hidden surfaces by itself, but not for a shader that can throw points away: then everything behind the furniture is lit and shaded too */
+const cutOf=s=>s.slice(s.indexOf('float cutAt('),s.indexOf('void main(){'));
+export const HOLE='if(uHole>.5){ vec3 c=cameraPosition; if(((c.z<uBox0.z&&vP.z<uBox0.z+.036)||(c.z>uBox1.z&&vP.z>uBox1.z-.036)||(c.x<uBox0.x&&vP.x<uBox0.x+.036)||(c.x>uBox1.x&&vP.x>uBox1.x-.036)))discard; cutaway(vP); }', roomPreFS=`precision highp float; in vec3 vP; out vec4 o; uniform float uHole; uniform vec3 uBox0,uBox1; uniform vec4 uCut; ${cutOf(roomFS)}
+void main(){ ${HOLE} o=vec4(0.); }`, propPreFS=`precision highp float; in vec3 vP; out vec4 o; uniform vec4 uCut; ${cutOf(propFS)}
+void main(){ cutaway(vP); o=vec4(0.); }`, whole=s=>s.replace(HOLE,'').replace('void main(){ cutaway(vP);','void main(){').replace(/void cutaway\(vec3 P\)\{.*\n/,'\n');
