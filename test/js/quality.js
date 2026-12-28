@@ -5,7 +5,7 @@ export const PHONE=[[1.8,4,1,1,3,0],[1.5,4,1,2,4,0],[1.5,2,.7,2,5,0],[1.5,2,.45,
 export const DESK=Array.from({length:8},(_,l)=>[Math.pow(.86,l),l>4?0:l>1?2:4,Math.max(.24,Math.pow(.8,l)),l>5?2:1,l>3?6:3]);
 // an iPhone draws the room in two passes and uses smaller shadow sheets, so its lower steps can keep more sharpness than those of other phones
 export const iphone=typeof navigator!=='undefined'&&/iP(hone|od)/.test(navigator.userAgent||'');
-export const IPHONE=PHONE.map((r,i)=>i===6?[1.35,2,.40,1,4,1]:i===7?[1.15,2,.28,2,6,1]:r);
+export const IPHONE=PHONE.map((r,i)=>i===4?[1.5,2,.70,1,3,1]:i===5?[1.5,2,.45,1,4,1]:i===6?[1.35,2,.40,1,4,1]:i===7?[1.15,2,.28,2,6,1]:r);
 // a computer's sharpness: never more than 5 million points (a 4K screen would need 7 to 8 for hardly any gain), then the share of the step, but not below what is still pleasant to look at
 export const deskPR=(dpr,w,h,share)=>{const full=Math.min(dpr,1.6,Math.sqrt(5e6/(w*h)));return Math.min(full,Math.max(.5,Math.min(.62,Math.sqrt(1.1e6/(w*h))),full*share));};
 // a computer that draws with the small graphics chip inside its processor, or with none at all. Many laptops do, even with a strong card on board. They start lower and look shadows up fewer times
