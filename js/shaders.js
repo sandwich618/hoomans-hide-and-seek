@@ -1,7 +1,8 @@
 // 所有材質的 GLSL。房間 = 預先烘焙的真實光照 + 貓的即時陰影；貓 = 即時雙燈光照的毛髮著色。
 import { NR, NPART } from './catmodel.js';
-// phones look a shadow up fewer times per pixel
-const PH=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,[Sa,Sb,Sc,Sd]=PH?[6,9,5,7]:[8,12,7,9];
+import { weak } from './quality.js';
+// phones and weak graphics chips look a shadow up fewer times per pixel
+const PH=weak||typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,[Sa,Sb,Sc,Sd]=PH?[6,9,5,7]:[8,12,7,9];
 export const LIGHTS = /*glsl*/`
 uniform vec3 uLP[3];        // lamp positions (floor lamp, table lamp, wall lamp)
 uniform vec4 uFan;          // ceiling fan: centre and angle
