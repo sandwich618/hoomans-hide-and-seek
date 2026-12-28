@@ -13,35 +13,36 @@ export const weakName=n=>/swiftshader|llvmpipe|basic render|software/i.test(n)||
 export const weak=(()=>{try{if(matchMedia('(pointer:coarse)').matches)return false;const g=document.createElement('canvas').getContext('webgl'),x=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();return weakName(n);}catch{return false;}})();
 // the last step is blurry, so it is only for phones that stay under 22 a second.
 // tick() gets every beat of the screen, drawn or not. A phone may hold its screen at 30 (to save power or stay cool): then no lower step can make it faster, so it goes straight to step 4 and keeps its sharpness
+// wise: an iPhone's chip runs slower when there is less to do, so a lighter picture often takes just as long. If a step down brought nothing, the sharper one comes back and stays for a while
 // ramp: pictures to wait before judging a better step. A phone's chip slows itself down while there is little to do and needs a moment to speed up again
 // start: the step to begin with when nothing was saved
 // top: the best step it may use. An iPhone stays at 1: the step above costs much more and is hardly visible there
-export function pilot({phone,ramp=0,top=0,start=0,saved=NaN,set}){
-  const max=7,sharp=phone?4:7; let lvl=Math.max(top,phone?1:start),skip=20,win=[],hist=[],good=0,need=10,near=6,bad=0,held=false,beats=[],trial=false,rest=0,nap=120,mode='';
-  const go=n=>{lvl=n;skip=12;win=[];good=0;set(n);};
+export function pilot({phone,wise=false,ramp=0,top=0,start=0,saved=NaN,set}){
+  const max=7,sharp=phone?4:7; let lvl=Math.max(top,phone?1:start),skip=20,win=[],hist=[],good=0,need=10,near=6,bad=0,held=false,beats=[],trial=false,rest=0,nap=wise?30:120,mode='';
+  const log=[];let lastM=0;const go=n=>{log.push(lvl+'>'+n+' '+Math.round(lastM));if(log.length>5)log.shift();lvl=n;skip=12;win=[];good=0;set(n);};
   if(saved>=0&&saved<=max)lvl=Math.min(Math.max(saved-1,lvl),sharp); set(lvl);
-  return{get lvl(){return lvl;},get held(){return held;},
+  return{get lvl(){return lvl;},get held(){return held;},log,
     // free: nothing heavy was drawn just before, so a long beat is the screen's own and not a slow picture
     tick(gap,free){if(!phone||gap>60)return;beats.push([gap,free]);if(beats.length<40)return;const b=beats;beats=[];
       if(b.filter(v=>v[0]<24).length>2)held=false;else if(b.every(v=>v[1])&&b.filter(v=>v[0]>29&&v[0]<38).length>=32)held=true;},hold(){skip=Math.max(skip,4);},
-    frame(ms,film,kind){ if(ms>(phone?400:2500))return; const k=kind||(film?'film':'play');if(k!==mode){mode=k;skip=Math.max(skip,12);win=[];hist=[];good=0;need=10;trial=false;}
+    frame(ms,film,kind){ if(ms>(phone?400:2500))return; const k=kind||(film?'film':'play');if(k!==mode){mode=k;skip=Math.max(skip,12);win=[];hist=[];good=0;need=10;trial=false;if(wise&&k==='play'&&lvl>sharp)go(sharp);/* the opening is heavier than the game: what it needed says little */}
       // on a computer the pauses and the judging go by time as well, or a very slow one would wait for ever before anything gets better
       if(skip>0){skip-=phone?1:Math.max(1,Math.round(ms/16.7));return;} win.push(ms);
       // five pictures in a row at under 15 a second: jump down several steps at once, the slower the further
       if(!phone&&rest<=0&&lvl<max&&win.length>=5){const s=win.slice(-5),q=[...s].sort((a,b)=>a-b)[2];if(s.every(v=>v>66)){trial=false;hist.push([lvl,q]);go(Math.min(max,lvl+Math.min(4,Math.max(2,Math.round(Math.log(q/22)/.36)))));return;}}
-      const n=win.length;if(n<30&&(phone||n<8||win.reduce((a,b)=>a+b)<900))return; win.sort((a,b)=>a-b);const cut=Math.floor(n/10),mid=win.slice(cut,n-cut),m=mid.reduce((a,b)=>a+b)/mid.length,late=win.filter(v=>v>24).length*30/n;win=[];
+      const n=win.length;if(n<30&&(phone||n<8||win.reduce((a,b)=>a+b)<900))return; win.sort((a,b)=>a-b);const cut=Math.floor(n/10),mid=win.slice(cut,n-cut),m=mid.reduce((a,b)=>a+b)/mid.length,late=win.filter(v=>v>24).length*30/n;win=[];lastM=m;
       // smooth means hardly a late picture; a few late ones in every half second are felt as stutter even if most are on time
       const calm=phone&&lvl>=sharp,slow=film?m>36:calm?m>38:late>5;
       // the wait before leaving the calm pace and the wait between calm steps grow apart: failing to reach 60 must not keep the picture blurry
-      if(trial){trial=false;if(slow||late>(calm?30:2)){if(calm)near=Math.min(60,near*1.8);else need=Math.min(320,need*2.5);hist=[];go(lvl+1);return;}}
+      if(trial){trial=false;if((wise&&calm?m>41:slow)||late>(calm?30:2)){if(calm)near=Math.min(60,near*1.8);else need=Math.min(320,need*2.5);hist=[];go(lvl+1);return;}}
       if(phone&&held&&!film&&lvl<sharp){hist=[];go(sharp);return;}
       const back=(n=hist[0][0])=>{rest=nap;nap*=3;hist=[];go(n);};
       if(!phone&&!slow&&late>5&&hist.length>2&&m>hist[0][1]*.95){back();return;}
       if(!slow){bad=0;if(late<=5||calm)hist=[];const easy=calm?m<=35:late<=1;if(easy&&lvl>top&&!(held&&lvl===sharp)&&++good>=(calm&&lvl>sharp?near:need)){trial=true;go(lvl-1);skip=Math.max(skip,ramp);}else if(!easy)good=0;return;}
       good=0;if(rest>0){rest--;return;}// at the bottom: if a better picture on the way down was just as fast, take that one
-      if(lvl>=max){const h=phone?null:hist.find(v=>m>v[1]*.95);if(h)back(h[0]);else hist=[];return;}
+      if(lvl>=max){const h=phone?(wise&&hist.find(v=>v[0]>=sharp&&m>v[1]*.92)):hist.find(v=>m>v[1]*.95);if(h)back(h[0]);else hist=[];return;}
       // one hiccup is no reason to blur the picture: at the calm pace it takes two slow stretches in a row
-      if(calm&&(++bad<2||lvl===max-1&&m<45))return;bad=0;
+      if(calm&&(++bad<2||!wise&&lvl===max-1&&m<45))return;bad=0;
       // a screen shows whole steps of time, so one step down may seem to bring nothing: judge after three.
       // if those bring nothing either (a screen held at 30, or a slow processor) they are taken back, and it is left alone for a while
       hist.push([lvl,m]);const h=hist.at(-4);if(!phone&&h&&m>h[1]*.95){hist=[h];back();return;}go(lvl+1);}};
