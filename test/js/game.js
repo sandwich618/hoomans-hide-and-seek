@@ -202,7 +202,7 @@ async function boot(){
     if(phase==='help')return;
     if(phase==='intro'){if(story.update(dt)){over();return;}for(const e of cat.events.splice(0))if(e==='z')zz();marks(dt);return;}
     if(phase==='end'){for(const q of[...E.rings,E.dot,E.arrow,E.mark,E.mark2])q.visible=false;for(const q of E.zs)q.visible=false;if(story.update(dt)&&!ended)endCard();} };
-  const draw=()=>{if(phase!=='play')E.RU.uCut.value.w=0;const f=phase==='end'&&result==='fail',s=phase==='intro'||(phase==='end'&&result==='win');E.draw({zg:s?.72:f?.34:.27,zc:s?.55:f?.55:.60,both:f,play:phase==='play',still:f&&ended,face:phase==='play'?box:null,red:hudEl.dataset.a==='red'});};
+  const draw=()=>{if(phase!=='play')E.RU.uCut.value.w=0;const f=phase==='end'&&result==='fail',s=phase==='intro'||(phase==='end'&&result==='win');E.draw({zg:s?.72:f?.34:.27,zc:s?.55:f?.55:.60,both:f,play:phase==='play',still:f&&ended,far:f,face:phase==='play'?box:null,red:hudEl.dataset.a==='red'});};
   // three stills of the real cat for the help page, calm to thrilled
   const faces=()=>{const L=[['bored',.12],['focus',.55],['evil',1]];$('#faces').innerHTML=L.map(([,k],i)=>`${i?'<svg class="i"><use href="#i-next"/></svg>':''}<div class="face"><canvas></canvas><svg viewBox="0 0 96 96"><circle class="gauge" cx="48" cy="48" r="43.500" stroke="#41352b"/><circle class="gauge" cx="48" cy="48" r="43.500" pathLength="100" stroke-dasharray="${k*100} 200" stroke="var(${k===1?'--red':'--sand'})"/></svg></div>`).join('');
     $$('#faces canvas').forEach((cv,i)=>{cat.faceHold=9;cat.face=L[i][0];for(let j=0;j<50;j++){cat.faceT=0;cat.update(1/40);}draw();E.snap(cv,i===2);});};

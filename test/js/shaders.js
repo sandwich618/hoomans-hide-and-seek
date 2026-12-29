@@ -226,3 +226,9 @@ void main(){ ${HOLE} o=vec4(0.); }`, propPreFS=`precision highp float; in vec3 v
 void main(){ cutaway(vP); o=vec4(0.); }`, whole=s=>s.replace(HOLE,'').replace('void main(){ cutaway(vP);','void main(){').replace(/void cutaway\(vec3 P\)\{.*\n/,'\n');
 // iPhone: the glow is added here, at the very end, instead of being painted into the large picture, which would have to be fetched and stored once more
 export const finalLeanFS=finalFS.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse,tBloom; uniform float uBl; vec3 pic(vec2 p){ vec3 c=texture(tDiffuse,p).rgb; if(uBl>.5){ vec4 b=texture(tBloom,p); c+=b.rgb*b.a; } return c; }').replace(/texture\(tDiffuse,(clamp\(.*?\.998\)|uv)\)\.rgb/g,'pic($1)');
+// iPhone: fur is thousands of hairs one or two points wide, and a chip always shades points in blocks of four, so most of that work is thrown away.
+// The costly part, whether a lamp reaches the hair, is worked out at the seven corners of each hair instead of at every point
+const furLean=s=>s.replace('float t){\n','float t,vec3 lit){\n').replace('furShadow(k,P,.035)','lit[k]');
+export const strandLeanVS=strandVS.replace('out vec3 vI;','out vec3 vI,vS; vec2 dice; uniform vec3 uLI;'+LIGHTS.replaceAll('gl_FragCoord.xy','dice')+`
+float hairLit(int k,vec3 P){ return uLI[k]<.04?0.:fanSh(k,P)*min(min(smallShadow(k,P,.035,.011,2),smallShadow(k+3,P,.035,.011,2)),cubeShadow(k,P,.03,.010,1)); }`).replace('gl_Position=','dice=vec2(r1,r2)*999.; vS=vec3(hairLit(0,p),hairLit(1,p),hairLit(2,p)); gl_Position='),
+  strandLeanFS=strandFS.replace(FURLIT,furLean(FURLIT)).replace('in vec3 vP,vN,vT,vI;','in vec3 vP,vN,vT,vI,vS;').replace('occ,1.,t)','occ,1.,t,vS)');
