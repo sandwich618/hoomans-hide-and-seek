@@ -15,11 +15,12 @@ export const weak=(()=>{try{if(matchMedia('(pointer:coarse)').matches)return fal
 // the last step is blurry, so it is only for phones that stay under 22 a second.
 // tick() gets every beat of the screen, drawn or not. A phone may hold its screen at 30 (to save power or stay cool): then no lower step can make it faster, so it goes straight to step 4 and keeps its sharpness
 // wise: an iPhone's chip runs slower when there is less to do, so a lighter picture often takes just as long. If a step down brought nothing, the sharper one comes back and stays for a while
+// It also begins at the calm pace, films included, and only tries for 60 during the game: running flat out from the first second makes the chip warm, and a warm chip stays slow for minutes
 // ramp: pictures to wait before judging a better step. A phone's chip slows itself down while there is little to do and needs a moment to speed up again
 // start: the step to begin with when nothing was saved
 // top: the best step it may use. An iPhone stays at 1: the step above costs much more and is hardly visible there
 export function pilot({phone,wise=false,ramp=0,top=0,start=0,saved=NaN,set}){
-  const max=7,sharp=phone?4:7; let lvl=Math.max(top,phone?1:start),skip=20,win=[],hist=[],good=0,need=10,near=6,bad=0,held=false,beats=[],trial=false,rest=0,nap=wise?30:120,mode='';
+  const max=7,sharp=phone?4:7; let lvl=Math.max(top,wise?sharp:phone?1:start),skip=20,win=[],hist=[],good=0,need=10,near=6,bad=0,held=false,beats=[],trial=false,rest=0,nap=wise?30:120,mode='';
   const log=[];let lastM=0;const go=n=>{log.push(lvl+'>'+n+' '+Math.round(lastM));if(log.length>5)log.shift();lvl=n;skip=12;win=[];good=0;set(n);};
   if(saved>=0&&saved<=max)lvl=Math.min(Math.max(saved-1,lvl),sharp); set(lvl);
   return{get lvl(){return lvl;},get held(){return held;},log,
@@ -33,13 +34,13 @@ export function pilot({phone,wise=false,ramp=0,top=0,start=0,saved=NaN,set}){
       if(!phone&&rest<=0&&lvl<max&&win.length>=5){const s=win.slice(-5),q=[...s].sort((a,b)=>a-b)[2];if(s.every(v=>v>66)){trial=false;hist.push([lvl,q]);go(Math.min(max,lvl+Math.min(4,Math.max(2,Math.round(Math.log(q/22)/.36)))));return;}}
       const n=win.length;if(n<30&&(phone||n<8||win.reduce((a,b)=>a+b)<900))return; win.sort((a,b)=>a-b);const cut=Math.floor(n/10),mid=win.slice(cut,n-cut),m=mid.reduce((a,b)=>a+b)/mid.length,late=win.filter(v=>v>24).length*30/n;win=[];lastM=m;
       // smooth means hardly a late picture; a few late ones in every half second are felt as stutter even if most are on time
-      const calm=phone&&lvl>=sharp,slow=film?m>36:calm?m>38:late>5;
+      const calm=phone&&lvl>=sharp,slow=film&&!wise?m>36:calm?m>38:late>5;
       // the wait before leaving the calm pace and the wait between calm steps grow apart: failing to reach 60 must not keep the picture blurry
       if(trial){trial=false;if((wise&&calm?m>41:slow)||late>(calm?30:2)){if(calm)near=Math.min(60,near*1.8);else need=Math.min(320,need*2.5);hist=[];go(lvl+1);return;}}
       if(phone&&held&&!film&&lvl<sharp){hist=[];go(sharp);return;}
       const back=(n=hist[0][0])=>{rest=nap;nap*=3;hist=[];go(n);};
       if(!phone&&!slow&&late>5&&hist.length>2&&m>hist[0][1]*.95){back();return;}
-      if(!slow){bad=0;if(late<=5||calm)hist=[];const easy=calm?m<=35:late<=1;if(easy&&lvl>top&&!(held&&lvl===sharp)&&++good>=(calm&&lvl>sharp?near:need)){trial=true;go(lvl-1);skip=Math.max(skip,ramp);}else if(!easy)good=0;return;}
+      if(!slow){bad=0;if(late<=5||calm)hist=[];const easy=calm?m<=35:late<=1;if(easy&&lvl>top&&!(held&&lvl===sharp)&&!(wise&&film&&lvl===sharp)&&++good>=(calm&&lvl>sharp?near:need)){trial=true;go(lvl-1);skip=Math.max(skip,ramp);}else if(!easy)good=0;return;}
       good=0;if(rest>0){rest--;return;}// at the bottom: if a better picture on the way down was just as fast, take that one
       if(lvl>=max){const h=phone?(wise&&hist.find(v=>v[0]>=sharp&&m>v[1]*.92)):hist.find(v=>m>v[1]*.95);if(h)back(h[0]);else hist=[];return;}
       // one hiccup is no reason to blur the picture: at the calm pace it takes two slow stretches in a row
