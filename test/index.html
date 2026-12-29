@@ -147,11 +147,11 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 </style>
 <script>
 /* phones keep old pages for a long time: on the public site, ask which build is the newest and move to it, but never in the middle of a game */
-{const BUILD='206885ab';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
+{const BUILD='bb91dc64';let busy=false;const ask=async()=>{if(busy||document.hidden||!/github\.io$/.test(location.hostname)||/^(intro|play|end)/.test(document.body?.dataset.phase||''))return;busy=true;
   try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==BUILD&&sessionStorage.getItem('hooman-build')!==v&&!/^(intro|play|end)/.test(document.body?.dataset.phase||'')){sessionStorage.setItem('hooman-build',v);location.replace(location.pathname+'?v='+v+(/[?&]stat\b/.test(location.search)?'&stat':'')+(/[?&]bench\b/.test(location.search)?'&bench':'')+location.hash);}}catch{}busy=false;};
   ask();addEventListener('visibilitychange',ask);addEventListener('pageshow',e=>{if(e.persisted)ask();});}
 </script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=206885ab","./js/bench.js":"./js/bench.js?v=206885ab","./js/brain.js":"./js/brain.js?v=206885ab","./js/bubbles.js":"./js/bubbles.js?v=206885ab","./js/catanim.js":"./js/catanim.js?v=206885ab","./js/catmodel.js":"./js/catmodel.js?v=206885ab","./js/engine.js":"./js/engine.js?v=206885ab","./js/game.js":"./js/game.js?v=206885ab","./js/girl.js":"./js/girl.js?v=206885ab","./js/player.js":"./js/player.js?v=206885ab","./js/props.js":"./js/props.js?v=206885ab","./js/quality.js":"./js/quality.js?v=206885ab","./js/shaders.js":"./js/shaders.js?v=206885ab","./js/story.js":"./js/story.js?v=206885ab","./js/style.js":"./js/style.js?v=206885ab","./js/text.js":"./js/text.js?v=206885ab","./js/world.js":"./js/world.js?v=206885ab"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/jsm/","./js/audio.js":"./js/audio.js?v=bb91dc64","./js/bench.js":"./js/bench.js?v=bb91dc64","./js/brain.js":"./js/brain.js?v=bb91dc64","./js/bubbles.js":"./js/bubbles.js?v=bb91dc64","./js/catanim.js":"./js/catanim.js?v=bb91dc64","./js/catmodel.js":"./js/catmodel.js?v=bb91dc64","./js/engine.js":"./js/engine.js?v=bb91dc64","./js/game.js":"./js/game.js?v=bb91dc64","./js/girl.js":"./js/girl.js?v=bb91dc64","./js/player.js":"./js/player.js?v=bb91dc64","./js/props.js":"./js/props.js?v=bb91dc64","./js/quality.js":"./js/quality.js?v=bb91dc64","./js/shaders.js":"./js/shaders.js?v=bb91dc64","./js/story.js":"./js/story.js?v=bb91dc64","./js/style.js":"./js/style.js?v=bb91dc64","./js/text.js":"./js/text.js?v=bb91dc64","./js/world.js":"./js/world.js?v=bb91dc64"}}</script>
 <script>if(matchMedia('(pointer:coarse)').matches)document.documentElement.classList.add('t')</script>
 </head>
 <body data-phase="load">
@@ -230,6 +230,6 @@ body:not(.touch) .tc,body.touch .kb{display:none!important}
 <nav id="bar3"><button class="o en" id="bLang" data-l="lang">EN</button><button class="o mute" aria-pressed="true" data-l="sound"><svg class="i on"><use href="#i-son"/></svg><svg class="i off"><use href="#i-soff"/></svg></button><button class="o" id="bFull" data-l="fscr" hidden><svg class="i on"><use href="#i-full"/></svg><svg class="i off"><use href="#i-unfull"/></svg></button><button class="o" id="bPause" data-l="paused"><svg class="i"><use href="#i-pause"/></svg></button></nav>
 <div id="wait" role="status"><b id="waitt" style="font-weight:400"></b><span><i></i></span></div>
 <div id="load"><img src="img/title.webp" width="1000" height="795" alt=""><div id="track"><div id="bar"></div></div><p id="loadt" role="status"></p></div>
-<script type="module" src="js/game.js?v=206885ab" onerror="{const n=+sessionStorage.getItem('hooman-again')||0;if(n<2){sessionStorage.setItem('hooman-again',n+1);setTimeout(()=>location.reload(),1200);}}"></script>
+<script type="module" src="js/game.js?v=bb91dc64" onerror="{const n=+sessionStorage.getItem('hooman-again')||0;if(n<2){sessionStorage.setItem('hooman-again',n+1);setTimeout(()=>location.reload(),1200);}}"></script>
 </body>
 </html>
