@@ -15,7 +15,7 @@ export const weak=(()=>{try{if(matchMedia('(pointer:coarse)').matches)return fal
 // the last step is blurry, so it is only for phones that stay under 22 a second.
 // tick() gets every beat of the screen, drawn or not. A phone may hold its screen at 30 (to save power or stay cool): then no lower step can make it faster, so it goes straight to step 4 and keeps its sharpness
 // wise: an iPhone's chip runs slower when there is less to do, so a lighter picture often takes just as long. If a step down brought nothing, the sharper one comes back and stays for a while
-// It also begins at the calm pace, films included, and only tries for 60 during the game: running flat out from the first second makes the chip warm, and a warm chip stays slow for minutes
+// It also begins at the calm pace, films included, and game.js keeps it there (top 4): after half a minute flat out the chip is warm, and a warm chip draws the same picture less than half as fast for minutes
 // ramp: pictures to wait before judging a better step. A phone's chip slows itself down while there is little to do and needs a moment to speed up again
 // start: the step to begin with when nothing was saved
 // top: the best step it may use. An iPhone stays at 1: the step above costs much more and is hardly visible there

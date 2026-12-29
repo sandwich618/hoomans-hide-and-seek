@@ -131,7 +131,7 @@ export function buildGirl(dens=1,lite=false){
   for(const s of[-1,1])for(let i=0;i<9;i++){const q=i/9;clump(s*(.04+.1*q),s*(.66+.20*q+(rnd()-.5)*.05),.05+.04*q,mix(.66,.97,rnd()),-.03-.08*rnd(),.055,.3+.6*rnd(),.9,max(4,floor(11*dens)),.0125/sqrt(dens),1);}
   clump(.1,.60,.06,.76,-.26,.030,1.0,1.4,7,.010,1); clump(.15,.78,.05,.70,-.34,.022,1.4,1.8,5,.009,1);
   for(let i=0;i<130*dens;i++){const s=rnd()<.5?-1:1,az=s*(face+rnd()*(PI-face));clump(az*.9,az+(rnd()-.5)*.3,.1+.3*rnd(),.85+.24*rnd(),-.08-.20*rnd(),.01,(rnd()-.2)*2.2,2*rnd(),1,.0055,1);}
-  const g=new THREE.BufferGeometry(),f32=(a,s)=>new THREE.BufferAttribute(new Float32Array(a),s); g.setAttribute('position',f32(new Float32Array(n*3),3));g.setAttribute('aA',f32(A,4));g.setAttribute('aB',f32(B,4));g.setAttribute('aC',f32(C,4));g.setAttribute('aT',f32(TT,3));g.setIndex(I);g.userData.base=base;return g;
+  const g=new THREE.BufferGeometry(),f32=(a,s)=>new THREE.BufferAttribute(new Float32Array(a),s); g.setAttribute('position',f32(new Float32Array(n*3),3));g.setAttribute('aA',f32(A,4));g.setAttribute('aB',f32(B,4));g.setAttribute('aC',f32(C,4));g.setAttribute('aT',f32(TT,3));g.setIndex(I);g.userData.base=base;g.addGroup(0,base,0);g.addGroup(base,I.length-base,1);return g;
 }
 
 /* ================= shaders ================= */
@@ -197,6 +197,8 @@ export const girlLeanVS=girlVS.replace('uniform highp sampler2D uGB;','out vec3 
 float hairLit(int k,vec3 wp){ return uLI[k]<.04?0.:fanSh(k,wp)*min(min(smallShadow(k+3,wp,.0062,.0028,3),smallShadow(k,wp,.02,.0028,1)),cubeShadow(k,wp,.012,.007,2)); }
 uniform highp sampler2D uGB;`).replace('vC=aC; gl_Position=','vC=aC; vS=vec3(1.); if(int(aC.z+.5)==4){vec3 q=p+N*.003;vS=vec3(hairLit(0,q),hairLit(1,q),hairLit(2,q));} gl_Position='),
   girlLeanFS=girlFS.replace('in vec3 vP,vN,vL,vT;','in vec3 vP,vN,vL,vT,vS;').replace('.0028,8)','.0028,5)').replace('.0028,4)','.0028,2)').replace('.007,6)','.007,3)').replace('gShadow(k,vP+normalize(vN)*.003)','m==4?vS[k]:gShadow(k,vP+normalize(vN)*.003)');
+// her fine hair alone: the same light without everything that skin, cloth and shoes need
+export const hairLeanFS=girlLeanFS.replace('int m=int(vC.z+.5);','const int m=4;');
 export const girlDepthFS=`precision highp float; in vec3 vP; out vec4 o; uniform vec3 uFrom; uniform float uD0; void main(){o=vec4(distance(vP,uFrom)-uD0,0.,0.,1.);}`;
 
 /* ================= pose + behaviour ================= */

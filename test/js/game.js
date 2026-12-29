@@ -210,7 +210,7 @@ async function boot(){
   setLoad('enter',.97);await new Promise(r=>setTimeout(r,20));await home();for(let i=0;i<3;i++)sim(.016);E.warm(draw);E.check(draw);faces();draw();if(window.__TEST)window.CAT=api;setLoad('',1);document.body.classList.add('ready');setTimeout(()=>$('#load')?.remove(),900);E.preload(peekStyle());if(window.__TEST)return;
   /* picture quality follows the measured frame rate: aims for 50+ frames a second, and goes back up once there is room again */
   let last=performance.now(),q0=NaN;try{q0=parseInt(localStorage.getItem('catdream-q3'));for(const k of['catdream-q','catdream-q2'])localStorage.removeItem(k);if(!coarse){const g=weak?'1':'0';/* another graphics card than last time, so what was learned no longer holds */if(localStorage.getItem('catdream-gpu')!==g){q0=NaN;localStorage.setItem('catdream-gpu',g);}}}catch{}
-  const Q=pilot({phone:coarse,top:iphone?1:0,ramp:iphone?40:0,wise:iphone,start:weak?4:0,saved:q0,set:n=>{E.tune(n);try{localStorage.setItem('catdream-q3',String(n));}catch{}}});
+  const Q=pilot({phone:coarse,top:iphone?4:0,ramp:iphone?40:0,wise:iphone,start:weak?4:0,saved:q0,set:n=>{E.tune(n);try{localStorage.setItem('catdream-q3',String(n));}catch{}}});
   E.onSize=()=>{if(busy||document.hidden)return;E.flush();sim(1e-4);draw();};
   // opened with ?stat: a small line of numbers, to see on a real phone how fast it runs and what holds it up
   const asks=k=>new RegExp('[?&#]'+k+'\\b').test(location.search+location.hash);if(asks('bench')){(await import('./bench.js')).bench(api,E);return;}
