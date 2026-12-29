@@ -111,6 +111,9 @@ void main(){ vec3 V=normalize(cameraPosition-vP),N=normalize(vN); vec2 q=vec2(vQ
   float big=uPup2.y; vec2 hq=(vQ.xy-uPup.xy)/uPup.zw; float h1=1.-smoothstep(.24,.29,length((hq-vec2(-.34,.40)))),h2=1.-smoothstep(.10,.15,length(hq-vec2(.32,-.38))); c+=h1*big*pm*col*.9;
   c+=mix(vec3(.40,.47,.20),vec3(.0),pm)*uShine*(.55+.45*smoothstep(1.1,.2,length(vQ.xy-uPup.xy))); c*=smoothstep(-.01,.03,edge); o=vec4(c,1.); }`;
 /* ---- mouth patch ---- */
+// whiskers on an iPhone: never thinner than the picture can show, or they break up into dots
+export const whiskVS=`in float aT; uniform float uBufH; out vec2 vQ; out vec3 vP,vN; void main(){vQ=position.xy;float s=length(modelMatrix[0].xyz),r=.0095*(1.-pow(aT,1.6)*.92);vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);
+ float z=-(viewMatrix*w).z,m=.68*2.*z/(projectionMatrix[1][1]*uBufH);w.xyz+=vN*max(0.,m*(1.-.25*aT)-r*s);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const mouthVS=`out vec2 vQ; out vec3 vP,vN; void main(){vQ=position.xy;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const mouthFS=`
 precision highp float; in vec2 vQ; in vec3 vP,vN; out vec4 o; uniform vec4 uM1,uM2; ${LIGHTS} ${FURLIT}
