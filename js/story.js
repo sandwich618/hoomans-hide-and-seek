@@ -10,7 +10,7 @@ const CUTS=[2.2,3.6,5.0],NEW=4.5;
 const GNR=32, BED={cat:[-1.28,-.22],base:.60,hip:[-1.80,.69,-.22],phi:.17,leg:4.36}, DESK={cat:[-1.225,-.47],base:.722,hip:[-1.452,.722,-.63]}, LIE={living:{cat:[-2.235,.500],base:.515},bed:BED,study:DESK};
 export class Story{
   constructor(E,cat,girl,world,snd,overlay){Object.assign(this,{E,cat,girl,world,snd,cv:overlay,x:overlay.getContext('2d')});this.run=null;this.im={};this.love=V();}
-  load(){const base=new URL('../img/',import.meta.url);return this.ready??=Promise.all(['d_cloud','d_o1','d_o2','d_c1','d_c2','d_c3','d_tick','d_n1','d_n2','d_n3'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{this.im[n]=i;r();};i.onerror=r;i.src=new URL(n+'.webp',base).href;})));}
+  load(){const base=new URL('../img/',import.meta.url);return this.ready??=Promise.all(['d_cloud','d_o1','d_o2','d_c1','d_c2','d_c3','d_tick','d_n1','d_n2','d_n3'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{this.im[n]=i;r();};let k=0;const src=new URL(n+'.webp',base).href;i.onerror=()=>{if(++k>2)r();else setTimeout(()=>{i.src=src+'?r='+k;},900*k);};i.src=src;})));}
   cam(p,q,fov,sx=0,sy=0){const c=this.E.camera;c.position.set(...p);c.lookAt(...q);this.E.lens(fov);if(sx||sy){c.projectionMatrix.elements[8]+=sx;c.projectionMatrix.elements[9]+=sy;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();}c.updateMatrixWorld();}
   /* ---- owner asleep on the sofa, head on the cat ---- */
   sofa(dt,t,o={}){const g=this.girl,T=g.T,c=this.cat,X=this.E.XF;const br=sin(t*1.5);
